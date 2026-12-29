@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
 import { verifySession } from '@/server/auth/dal'
 import { createMarketSubmission } from '@/server/repositories/market-submission-repo'
-import { upsertImportedTool } from '@/server/repositories/tool-repo'
 
 type ToolSubmitBody = {
   name?: string
@@ -34,15 +33,6 @@ export async function POST(request: Request) {
   if (!name || !url || !description) {
     return NextResponse.json({ message: 'name, url and description are required' }, { status: 400 })
   }
-
-  await upsertImportedTool({
-    name,
-    url,
-    description,
-    category: 'other',
-    tags,
-    createdByUserId: session.user.id,
-  })
 
   return NextResponse.json(
     await createMarketSubmission(session.user.id, {

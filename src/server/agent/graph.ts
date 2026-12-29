@@ -28,13 +28,13 @@ import { buildTaskFrame } from '@/server/agent/task-frame'
 
 type SelectedTool = { toolId: string } | null
 
-async function classifyTask(
+async function rankTask(
   message: string,
+  taskFrame: ReturnType<typeof buildTaskFrame>,
   marketContext: MarketContext,
   recommendationMode: RecommendationMode,
   recommendationPreferences: RecommendationPreferences,
 ) {
-  const taskFrame = buildTaskFrame(message)
   const {
     candidates,
     topTool,
@@ -128,17 +128,10 @@ export async function* streamPocketGraph(
 
   yield { type: 'progress', stage: 'understanding' }
 
-  const { selectedTool, uiPayload: classifiedUi } = await classifyTask(
-    resolveTaskContext(message, clarificationInput),
-    marketContext,
-    normalizedRecommendationMode,
-    normalizedRecommendationPreferences,
-  )
-  const { missingInputs } = classifiedUi.taskFrame
-
+  const context = resolveTaskContext(message, clarificationInput)
+  const taskFrame = buildTaskFrame(context)
+  const { missingInputs } = taskFrame
   yield { type: 'progress', stage: 'constraining' }
-  yield { type: 'progress', stage: 'recalling' }
-  yield { type: 'progress', stage: 'ranking' }
 
   const outcome = resolveClarifyOutcome({
     missingInputs,
@@ -150,6 +143,17 @@ export async function* streamPocketGraph(
   if (outcome === 'clarifying') {
     const question = buildClarifyQuestion(missingInputs, explanationMode)
     const quickReplies = resolveQuickReplies(missingInputs)
+    const selectedTool = null
+    const classifiedUi = buildAgentUiPayload(
+      taskFrame,
+      null,
+      [],
+      question,
+      marketContext,
+      null,
+      null,
+      normalizedRecommendationMode,
+    )
     yield { type: 'progress', stage: 'clarifying' }
     yield { type: 'clarify', question, missingInputs, quickReplies }
     yield { type: 'meta', selected_tool: selectedTool, ui_payload: classifiedUi }
@@ -163,6 +167,15 @@ export async function* streamPocketGraph(
     return
   }
 
+  yield { type: 'progress', stage: 'recalling' }
+  yield { type: 'progress', stage: 'ranking' }
+  const { selectedTool, uiPayload: classifiedUi } = await rankTask(
+    context,
+    taskFrame,
+    marketContext,
+    normalizedRecommendationMode,
+    normalizedRecommendationPreferences,
+  )
   const uiPayload: AgentUiPayload = {
     ...classifiedUi,
     confidenceLevel: outcome === 'exhausted' || skipClarify ? 'low' : 'normal',

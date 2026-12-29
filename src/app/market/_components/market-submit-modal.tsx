@@ -40,6 +40,9 @@ export function MarketSubmitModal({
         <div className="flex items-start justify-between gap-3">
           <DisplayPanelHeader className="p-0">
             <DisplayPanelTitle className="text-2xl">提交到道具库</DisplayPanelTitle>
+            <p className="text-sm text-muted-foreground">
+              新网址将直接上架，已有网址的修改需审核后生效。
+            </p>
           </DisplayPanelHeader>
           <Button
             type="button"

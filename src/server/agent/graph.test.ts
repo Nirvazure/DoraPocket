@@ -182,8 +182,6 @@ test('clarification emits its question and metadata without generating a respons
   assert.deepEqual(sequence(events), [
     'understanding',
     'constraining',
-    'recalling',
-    'ranking',
     'clarifying',
     'clarify',
     'meta',
@@ -197,6 +195,10 @@ test('clarification emits its question and metadata without generating a respons
   const done = events.at(-1)
   assert.ok(done?.type === 'done')
   assert.equal(done.text, clarify.question)
+  assert.equal(rank.mock.callCount(), 0)
+  assert.deepEqual(done.ui_payload.candidates, [])
+  assert.equal(done.selected_tool, null)
+  assert.equal(done.ui_payload.recallSummary, null)
 })
 
 for (const [name, sessionTurn, skipClarify, mode, status] of [
@@ -278,12 +280,15 @@ test('external suggestions remain unselected and preserve the prompt boundary', 
   assert.match(invokeModel.mock.calls[0].arguments[0], /边界：当前不在 Tool Hub/)
 })
 
-test('classification rejection propagates after understanding, with no misleading done', async () => {
+test('ranking rejection propagates after ranking progress, with no misleading done', async () => {
   rank.mock.mockImplementation(async () => {
     throw new Error('ranking unavailable')
   })
   const stream = streamPocketGraph('压缩 PDF', marketContext)
   assert.deepEqual((await stream.next()).value, { type: 'progress', stage: 'understanding' })
+  for (const stage of ['constraining', 'recalling', 'ranking']) {
+    assert.deepEqual((await stream.next()).value, { type: 'progress', stage })
+  }
   await assert.rejects(stream.next(), /ranking unavailable/)
   assert.equal(invokeModel.mock.callCount(), 0)
 })

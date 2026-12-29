@@ -23,20 +23,21 @@ mock.module('@/server/repositories/market-submission-repo', {
 })
 const { POST } = await import('./route')
 
-test('main tool submission lists the tool before recording a listed activity', async () => {
+test('submission delegates the normalized URL without writing to the catalog separately', async () => {
   const response = await POST(
     new Request('https://example.com/api/tools/submit', {
       method: 'POST',
       body: JSON.stringify({
         name: 'Example',
-        url: 'https://example.com',
+        url: 'https://example.com#anchor',
         description: 'Useful tool',
         tags: ['ai'],
       }),
     }),
   )
   assert.equal(response.status, 200)
-  assert.equal(toolUpserted, true)
+  assert.equal(toolUpserted, false)
+  assert.equal(submissionInput?.url, 'https://example.com/')
   assert.equal(submissionInput?.name, 'Example')
   assert.deepEqual(await response.json(), [{ id: 'submission-1', status: 'listed' }])
 })
