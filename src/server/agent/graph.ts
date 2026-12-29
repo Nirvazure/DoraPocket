@@ -24,13 +24,13 @@ import {
 } from '@/server/agent/ui-payload'
 import { chunkResponseText } from '@/server/agent/stream'
 import { buildDiscoveryResponsePrompt } from '@/server/agent/prompts'
-import { buildTaskFrame } from '@/server/agent/task-frame'
+import { resolveConversationTask } from '@/server/agent/task-frame'
 
 type SelectedTool = { toolId: string } | null
 
 async function rankTask(
   message: string,
-  taskFrame: ReturnType<typeof buildTaskFrame>,
+  taskFrame: AgentUiPayload['taskFrame'],
   marketContext: MarketContext,
   recommendationMode: RecommendationMode,
   recommendationPreferences: RecommendationPreferences,
@@ -82,18 +82,6 @@ export type ClarificationGraphInput = {
   skipClarify?: boolean
 }
 
-function resolveTaskContext(message: string, input?: ClarificationGraphInput): string {
-  if (!input || (input.sessionTurn === 1 && input.priorMessages.length === 0)) return message
-  const latestMessage = input.skipClarify && message === '跳过' ? '' : message
-  return [
-    input.anchorPrompt,
-    `澄清对话（用户补充是需求，助手提问只作上下文）：${JSON.stringify(input.priorMessages)}`,
-    latestMessage ? `用户最新补充：${latestMessage}` : '',
-  ]
-    .filter(Boolean)
-    .join('\n')
-}
-
 export type PocketStreamEvent =
   | { type: 'progress'; stage: ProgressStage }
   | {
@@ -128,8 +116,7 @@ export async function* streamPocketGraph(
 
   yield { type: 'progress', stage: 'understanding' }
 
-  const context = resolveTaskContext(message, clarificationInput)
-  const taskFrame = buildTaskFrame(context)
+  const { taskFrame, query } = resolveConversationTask(message, clarificationInput)
   const { missingInputs } = taskFrame
   yield { type: 'progress', stage: 'constraining' }
 
@@ -170,7 +157,7 @@ export async function* streamPocketGraph(
   yield { type: 'progress', stage: 'recalling' }
   yield { type: 'progress', stage: 'ranking' }
   const { selectedTool, uiPayload: classifiedUi } = await rankTask(
-    context,
+    query,
     taskFrame,
     marketContext,
     normalizedRecommendationMode,
@@ -187,7 +174,7 @@ export async function* streamPocketGraph(
     text = uiPayload.selectionReason
   } else {
     const promptInput = buildDiscoveryResponsePrompt({
-      message,
+      message: query,
       uiPayload,
       explanationMode,
     })

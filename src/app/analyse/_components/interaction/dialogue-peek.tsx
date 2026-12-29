@@ -1,4 +1,5 @@
 import { CLARIFICATION_COPY } from '@/shared/copy/ui-copy'
+import { extractColdStartTaskLine } from '@/shared/discovery/starter-intake'
 import type { ClarificationMessage } from '@/shared/discovery/clarification-session-types'
 import { ChevronDown } from 'lucide-react'
 
@@ -33,7 +34,9 @@ export function DialoguePeek({
       {visible.map((msg, index) => (
         <p key={`${msg.role}-${index}`} className="text-xs leading-6 text-foreground/80">
           <span className="font-bold">{msg.role === 'user' ? '你' : 'Dora'}：</span>
-          {msg.content}
+          {msg.role === 'user' && msg.content.startsWith('【冷启动】')
+            ? extractColdStartTaskLine(msg.content)
+            : msg.content}
         </p>
       ))}
     </div>

@@ -13,6 +13,7 @@ import {
   resolveLeadingCandidate,
 } from '@/app/analyse/_domain/analysis-stage-content'
 import type { AgentUiPayload } from '@/shared/market/market-types'
+import { createClarificationSession } from '@/shared/discovery/clarification-session'
 
 test('resolveAnalysisFlowAfterError unlocks input and stops analyzing UI', () => {
   const flow = resolveAnalysisFlowAfterError()
@@ -48,6 +49,18 @@ test('resolveCurrentStep opens recommendation panel during recommendation analys
 
 test('resolveCurrentStep stays on analysis panel when prompt exists before result', () => {
   assert.equal(resolveCurrentStep(IDLE_ANALYSIS_FLOW, true, false), 2)
+})
+
+test('a clarification payload opens the step with the input composer even during analysis', () => {
+  const clarification = {
+    ...createClarificationSession('推荐一个 AI 工具'),
+    status: 'clarifying' as const,
+  }
+  assert.equal(
+    resolveCurrentStep({ phase: 'analyzing', beat: 'working', clarification }, true, true),
+    2,
+  )
+  assert.equal(resolveCurrentStep({ phase: 'idle', beat: 'working', clarification }, true, true), 2)
 })
 
 test('new task resets to the first step even when an old result remains', () => {

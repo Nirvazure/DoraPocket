@@ -31,6 +31,7 @@ export type AgentTurnRequestInput = {
 
 export type AgentTurnRequest = {
   safeText: string
+  skipClarify: boolean
   isContinuation: boolean
   session: ClarificationSession
   requestMessage: string
@@ -53,6 +54,9 @@ export function resolveAgentTurnRequest({
 
   return {
     safeText,
+    skipClarify:
+      options?.skipClarify === true ||
+      (priorClarification?.status === 'clarifying' && safeText === '跳过'),
     isContinuation,
     session,
     requestMessage: isContinuation ? safeText || '跳过' : session.anchorPrompt,

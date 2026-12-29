@@ -21,7 +21,7 @@ export function appendClarificationTurn(
   const nextTurn = Math.min(3, session.turn + 1) as 1 | 2 | 3
   return {
     ...session,
-    turn: session.status === 'clarifying' ? nextTurn : session.turn,
+    turn: nextTurn,
     messages: [
       ...session.messages,
       { role: 'user' as const, content: turn.user },
