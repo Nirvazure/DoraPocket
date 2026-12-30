@@ -55,6 +55,8 @@ export const ModelName = {
   UserSettings: 'UserSettings',
   Tool: 'Tool',
   ToolIndex: 'ToolIndex',
+  PocketFolder: 'PocketFolder',
+  PrivateTool: 'PrivateTool',
   PocketItem: 'PocketItem',
   MarketFeedback: 'MarketFeedback',
   MarketSubmission: 'MarketSubmission',
@@ -126,6 +128,9 @@ export const ToolScalarFieldEnum = {
   category: 'category',
   tags: 'tags',
   iconUrl: 'iconUrl',
+  resourceType: 'resourceType',
+  placement: 'placement',
+  icon: 'icon',
   status: 'status',
   pricingModel: 'pricingModel',
   requiresAuth: 'requiresAuth',
@@ -149,12 +154,53 @@ export const ToolIndexScalarFieldEnum = {
 export type ToolIndexScalarFieldEnum = (typeof ToolIndexScalarFieldEnum)[keyof typeof ToolIndexScalarFieldEnum]
 
 
+export const PocketFolderScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PocketFolderScalarFieldEnum = (typeof PocketFolderScalarFieldEnum)[keyof typeof PocketFolderScalarFieldEnum]
+
+
+export const PrivateToolScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  url: 'url',
+  urlKey: 'urlKey',
+  description: 'description',
+  category: 'category',
+  resourceType: 'resourceType',
+  tags: 'tags',
+  icon: 'icon',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PrivateToolScalarFieldEnum = (typeof PrivateToolScalarFieldEnum)[keyof typeof PrivateToolScalarFieldEnum]
+
+
 export const PocketItemScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   toolId: 'toolId',
+  privateToolId: 'privateToolId',
+  folderId: 'folderId',
+  usageStatus: 'usageStatus',
+  personalRating: 'personalRating',
+  personalNote: 'personalNote',
+  customName: 'customName',
+  customDescription: 'customDescription',
+  customIcon: 'customIcon',
+  originalLogo: 'originalLogo',
+  originalUrl: 'originalUrl',
   savedAt: 'savedAt',
   lastUsedAt: 'lastUsedAt',
+  updatedAt: 'updatedAt',
   useCount: 'useCount',
   pinned: 'pinned',
   purchased: 'purchased',
@@ -281,6 +327,14 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const JsonNullValueInput = {

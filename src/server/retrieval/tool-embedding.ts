@@ -120,7 +120,7 @@ export async function searchToolsByEmbedding(
   const rows = await prisma.$queryRawUnsafe<Array<{ id: string; similarity: number }>>(
     `SELECT t."id", 1 - (i."embedding" OPERATOR(${schema}.<=>) $1::${schema}.vector) AS similarity
      FROM dorapocket."Tool" t JOIN dorapocket."ToolIndex" i ON i."toolId" = t."id"
-     WHERE t."status" = 'active' AND i."embedding" IS NOT NULL AND i."embeddingModel" = $3
+     WHERE t."status" = 'active' AND t."placement" = 'standard' AND i."embedding" IS NOT NULL AND i."embeddingModel" = $3
      ORDER BY i."embedding" OPERATOR(${schema}.<=>) $1::${schema}.vector LIMIT $2`,
     `[${queryEmbedding.join(',')}]`,
     limit,

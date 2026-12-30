@@ -25,7 +25,9 @@ function toFeedbackRecord(item: {
 }
 
 export async function listMarketFeedback(userId: string): Promise<MarketFeedbackRecord[]> {
-  const list = await prisma.marketFeedback.findMany({ where: { userId } })
+  const list = await prisma.marketFeedback.findMany({
+    where: { userId, tool: { status: 'active' } },
+  })
   return list.map(toFeedbackRecord)
 }
 
@@ -62,8 +64,8 @@ export async function getMarketReviewAggregates(
   userId: string,
 ): Promise<Record<string, MarketReviewAggregate>> {
   const [allFeedback, currentUserFeedback] = await Promise.all([
-    prisma.marketFeedback.findMany(),
-    prisma.marketFeedback.findMany({ where: { userId } }),
+    prisma.marketFeedback.findMany({ where: { tool: { status: 'active' } } }),
+    prisma.marketFeedback.findMany({ where: { userId, tool: { status: 'active' } } }),
   ])
 
   const currentUserMap = new Map(

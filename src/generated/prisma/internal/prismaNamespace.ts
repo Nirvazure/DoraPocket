@@ -388,6 +388,8 @@ export const ModelName = {
   UserSettings: 'UserSettings',
   Tool: 'Tool',
   ToolIndex: 'ToolIndex',
+  PocketFolder: 'PocketFolder',
+  PrivateTool: 'PrivateTool',
   PocketItem: 'PocketItem',
   MarketFeedback: 'MarketFeedback',
   MarketSubmission: 'MarketSubmission',
@@ -411,7 +413,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userSettings" | "tool" | "toolIndex" | "pocketItem" | "marketFeedback" | "marketSubmission" | "toolActivity" | "chatHistoryEntry" | "preferenceProfileOverride" | "recommendationSession" | "recommendationEvaluation"
+    modelProps: "user" | "userSettings" | "tool" | "toolIndex" | "pocketFolder" | "privateTool" | "pocketItem" | "marketFeedback" | "marketSubmission" | "toolActivity" | "chatHistoryEntry" | "preferenceProfileOverride" | "recommendationSession" | "recommendationEvaluation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -708,6 +710,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ToolIndexCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ToolIndexCountAggregateOutputType> | number
+        }
+      }
+    }
+    PocketFolder: {
+      payload: Prisma.$PocketFolderPayload<ExtArgs>
+      fields: Prisma.PocketFolderFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PocketFolderFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PocketFolderPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PocketFolderFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PocketFolderPayload>
+        }
+        findFirst: {
+          args: Prisma.PocketFolderFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PocketFolderPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PocketFolderFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PocketFolderPayload>
+        }
+        findMany: {
+          args: Prisma.PocketFolderFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PocketFolderPayload>[]
+        }
+        create: {
+          args: Prisma.PocketFolderCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PocketFolderPayload>
+        }
+        createMany: {
+          args: Prisma.PocketFolderCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PocketFolderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PocketFolderPayload>[]
+        }
+        delete: {
+          args: Prisma.PocketFolderDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PocketFolderPayload>
+        }
+        update: {
+          args: Prisma.PocketFolderUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PocketFolderPayload>
+        }
+        deleteMany: {
+          args: Prisma.PocketFolderDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PocketFolderUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PocketFolderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PocketFolderPayload>[]
+        }
+        upsert: {
+          args: Prisma.PocketFolderUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PocketFolderPayload>
+        }
+        aggregate: {
+          args: Prisma.PocketFolderAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePocketFolder>
+        }
+        groupBy: {
+          args: Prisma.PocketFolderGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PocketFolderGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PocketFolderCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PocketFolderCountAggregateOutputType> | number
+        }
+      }
+    }
+    PrivateTool: {
+      payload: Prisma.$PrivateToolPayload<ExtArgs>
+      fields: Prisma.PrivateToolFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PrivateToolFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateToolPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PrivateToolFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateToolPayload>
+        }
+        findFirst: {
+          args: Prisma.PrivateToolFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateToolPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PrivateToolFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateToolPayload>
+        }
+        findMany: {
+          args: Prisma.PrivateToolFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateToolPayload>[]
+        }
+        create: {
+          args: Prisma.PrivateToolCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateToolPayload>
+        }
+        createMany: {
+          args: Prisma.PrivateToolCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PrivateToolCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateToolPayload>[]
+        }
+        delete: {
+          args: Prisma.PrivateToolDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateToolPayload>
+        }
+        update: {
+          args: Prisma.PrivateToolUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateToolPayload>
+        }
+        deleteMany: {
+          args: Prisma.PrivateToolDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PrivateToolUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PrivateToolUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateToolPayload>[]
+        }
+        upsert: {
+          args: Prisma.PrivateToolUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateToolPayload>
+        }
+        aggregate: {
+          args: Prisma.PrivateToolAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePrivateTool>
+        }
+        groupBy: {
+          args: Prisma.PrivateToolGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PrivateToolGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PrivateToolCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PrivateToolCountAggregateOutputType> | number
         }
       }
     }
@@ -1387,6 +1537,9 @@ export const ToolScalarFieldEnum = {
   category: 'category',
   tags: 'tags',
   iconUrl: 'iconUrl',
+  resourceType: 'resourceType',
+  placement: 'placement',
+  icon: 'icon',
   status: 'status',
   pricingModel: 'pricingModel',
   requiresAuth: 'requiresAuth',
@@ -1410,12 +1563,53 @@ export const ToolIndexScalarFieldEnum = {
 export type ToolIndexScalarFieldEnum = (typeof ToolIndexScalarFieldEnum)[keyof typeof ToolIndexScalarFieldEnum]
 
 
+export const PocketFolderScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PocketFolderScalarFieldEnum = (typeof PocketFolderScalarFieldEnum)[keyof typeof PocketFolderScalarFieldEnum]
+
+
+export const PrivateToolScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  url: 'url',
+  urlKey: 'urlKey',
+  description: 'description',
+  category: 'category',
+  resourceType: 'resourceType',
+  tags: 'tags',
+  icon: 'icon',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PrivateToolScalarFieldEnum = (typeof PrivateToolScalarFieldEnum)[keyof typeof PrivateToolScalarFieldEnum]
+
+
 export const PocketItemScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   toolId: 'toolId',
+  privateToolId: 'privateToolId',
+  folderId: 'folderId',
+  usageStatus: 'usageStatus',
+  personalRating: 'personalRating',
+  personalNote: 'personalNote',
+  customName: 'customName',
+  customDescription: 'customDescription',
+  customIcon: 'customIcon',
+  originalLogo: 'originalLogo',
+  originalUrl: 'originalUrl',
   savedAt: 'savedAt',
   lastUsedAt: 'lastUsedAt',
+  updatedAt: 'updatedAt',
   useCount: 'useCount',
   pinned: 'pinned',
   purchased: 'purchased',
@@ -1544,6 +1738,14 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const JsonNullValueInput = {
   JsonNull: JsonNull
 } as const
@@ -1632,20 +1834,6 @@ export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
- * Reference to a field of type 'Float'
- */
-export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
-    
-
-
-/**
- * Reference to a field of type 'Float[]'
- */
-export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
-    
-
-
-/**
  * Reference to a field of type 'Json'
  */
 export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
@@ -1656,6 +1844,20 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 /**
@@ -1772,6 +1974,8 @@ export type GlobalOmitConfig = {
   userSettings?: Prisma.UserSettingsOmit
   tool?: Prisma.ToolOmit
   toolIndex?: Prisma.ToolIndexOmit
+  pocketFolder?: Prisma.PocketFolderOmit
+  privateTool?: Prisma.PrivateToolOmit
   pocketItem?: Prisma.PocketItemOmit
   marketFeedback?: Prisma.MarketFeedbackOmit
   marketSubmission?: Prisma.MarketSubmissionOmit

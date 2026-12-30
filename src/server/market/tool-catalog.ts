@@ -1,7 +1,9 @@
 import 'server-only'
 
 import type { ToolModel as DbTool } from '../../generated/prisma/models/Tool'
-import { listActiveTools } from '@/server/repositories/tool-repo'
+import { normalizeToolCategory } from '@/shared/market/tool-labels'
+import { normalizeResourceType } from '@/shared/market/resource-types'
+import { listActiveTools, type CatalogScope } from '@/server/repositories/tool-repo'
 import type { ToolItem } from '@/shared/market/tool-registry'
 import { resolveIsOwnedByViewer } from '@/shared/market/owned-tool-delete'
 
@@ -18,7 +20,10 @@ export function mapDbToolToToolItem(tool: CatalogTool, viewerUserId?: string | n
     name: tool.name,
     url: tool.url,
     description: tool.description,
-    category: tool.category as ToolItem['category'],
+    category: normalizeToolCategory(tool.category),
+    resourceType: normalizeResourceType(tool.resourceType),
+    placement: tool.placement === 'inspiration_only' ? 'inspiration_only' : 'standard',
+    icon: tool.icon,
     tags: tool.tags,
     iconUrl: tool.iconUrl,
     status: tool.status as ToolItem['status'],
@@ -35,6 +40,9 @@ export function mapDbToolToToolItem(tool: CatalogTool, viewerUserId?: string | n
   }
 }
 
-export async function listActiveToolItems(viewerUserId?: string | null) {
-  return (await listActiveTools()).map((tool) => mapDbToolToToolItem(tool, viewerUserId))
+export async function listActiveToolItems(
+  viewerUserId?: string | null,
+  scope: CatalogScope = 'standard',
+) {
+  return (await listActiveTools(scope)).map((tool) => mapDbToolToToolItem(tool, viewerUserId))
 }

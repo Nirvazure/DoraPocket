@@ -29,9 +29,17 @@ export async function updateToolIndex(
   return index
 }
 
-export async function listActiveTools() {
+export type CatalogScope = 'standard' | 'inspiration'
+
+export function activeCatalogWhere(scope: CatalogScope): Prisma.ToolWhereInput {
+  return scope === 'inspiration'
+    ? { status: 'active', OR: [{ placement: 'inspiration_only' }, { resourceType: 'inspiration' }] }
+    : { status: 'active', placement: 'standard' }
+}
+
+export async function listActiveTools(scope: CatalogScope = 'standard') {
   return prisma.tool.findMany({
-    where: { status: 'active' },
+    where: activeCatalogWhere(scope),
     orderBy: { createdAt: 'asc' },
     include: {
       marketFeedback: { select: { vote: true } },
@@ -41,7 +49,7 @@ export async function listActiveTools() {
 }
 
 export async function findToolById(toolId: string) {
-  return prisma.tool.findUnique({ where: { id: toolId } })
+  return prisma.tool.findUnique({ where: { id: toolId, status: 'active' } })
 }
 
 export async function deleteOwnedTool(userId: string, toolId: string) {

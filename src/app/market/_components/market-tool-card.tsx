@@ -2,6 +2,7 @@
 
 import { ExternalLink, FolderHeart, PenLine, Star, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { RESOURCE_TYPE_LABELS } from '@/shared/market/resource-types'
 import { MarketToolIcon } from '@/components/shared/market-tool-icon'
 import { MarketToolTags } from '@/app/market/_components/market-tool-tags'
 import type { MarketToolCardItem } from '@/shared/market/market-scope'
@@ -39,7 +40,14 @@ export function MarketToolCard({
             <h3 className="truncate text-[15px] font-black tracking-tight text-slate-900">
               {tool.name}
             </h3>
-            <MarketToolTags tags={tool.tags} className="mt-1" />
+            <MarketToolTags
+              tags={
+                tool.resourceType && tool.resourceType !== 'other'
+                  ? [...new Set([RESOURCE_TYPE_LABELS[tool.resourceType], ...tool.tags])]
+                  : tool.tags
+              }
+              className="mt-1"
+            />
           </div>
         </div>
 

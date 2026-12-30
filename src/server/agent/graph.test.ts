@@ -26,7 +26,7 @@ const tool: ToolItem = {
   iconUrl: null,
   url: 'https://example.com',
   description: 'Test tool',
-  category: 'developer',
+  category: 'development',
   tags: [],
   status: 'active',
   pricingModel: 'free',

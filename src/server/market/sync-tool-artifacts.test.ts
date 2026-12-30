@@ -41,6 +41,10 @@ test('favicon completion and unrelated metadata updates do not trigger webhook l
     toolRecordNeedsArtifactSync('UPDATE', { ...before, iconUrl: syncedIconUrl }, before),
     false,
   )
+  assert.equal(
+    toolRecordNeedsArtifactSync('UPDATE', { ...before, resourceType: 'skill' }, before),
+    true,
+  )
   assert.equal(toolRecordNeedsArtifactSync('UPDATE', { ...before, name: 'Changed' }, before), true)
   assert.equal(
     toolRecordNeedsArtifactSync('UPDATE', { ...before, status: 'inactive' }, before),

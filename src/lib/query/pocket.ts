@@ -162,6 +162,7 @@ export function useSaveToolToPocketMutation() {
     },
     onSuccess: (next) => {
       commitPocketInventory(queryClient, next, userId)
+      if (userId) void queryClient.invalidateQueries({ queryKey: queryKeys.pocket.library(userId) })
     },
   })
 }
@@ -189,6 +190,7 @@ export function useRemoveToolFromPocketMutation() {
     },
     onSuccess: (next) => {
       commitPocketInventory(queryClient, next, userId)
+      if (userId) void queryClient.invalidateQueries({ queryKey: queryKeys.pocket.library(userId) })
     },
   })
 }
@@ -216,6 +218,7 @@ export function useMarkToolUsedMutation() {
     },
     onSuccess: (next) => {
       commitPocketInventory(queryClient, next, userId)
+      if (userId) void queryClient.invalidateQueries({ queryKey: queryKeys.pocket.library(userId) })
     },
   })
 }

@@ -1,13 +1,7 @@
-export type ToolCategory =
-  | 'ai_assistant'
-  | 'search'
-  | 'developer'
-  | 'design'
-  | 'productivity'
-  | 'media'
-  | 'learning'
-  | 'writing'
-  | 'other'
+import { normalizePreferredCategories, type ToolCategory } from './tool-labels'
+import type { ResourceType } from './resource-types'
+
+export type { ToolCategory }
 
 export type ToolStatus = 'active' | 'inactive'
 export type ToolPlatform = 'web' | 'desktop' | 'mobile' | 'api' | 'mixed' | 'unknown'
@@ -31,6 +25,9 @@ export type ToolItem = {
   url: string
   description: string
   category: ToolCategory
+  resourceType?: ResourceType
+  placement?: 'standard' | 'inspiration_only'
+  icon?: string | null
   tags: string[]
   status: ToolStatus
   pricingModel: ToolPricingModel
@@ -68,8 +65,8 @@ function includesAny(text: string, keywords: string[]): boolean {
 }
 
 function inferReason(query: string, tool: ToolItem): string {
-  if (tool.category === 'search') return `它更适合先扩展信息面，再继续决策。`
-  if (tool.category === 'developer') return `它针对开发任务更专用，能减少你手工折腾。`
+  if (tool.category === 'research') return `它更适合先扩展信息面，再继续决策。`
+  if (tool.category === 'development') return `它针对开发任务更专用，能减少你手工折腾。`
   if (tool.category === 'design') return `它更像高频素材或设计工具，适合当前任务。`
   return `它与“${query}”的标签和场景匹配度较高。`
 }
@@ -119,7 +116,7 @@ export function rankToolItems(
   const saved = new Set(opts?.savedToolIds ?? [])
   const upvoted = new Set(opts?.upvotedToolIds ?? [])
   const downvoted = new Set(opts?.downvotedToolIds ?? [])
-  const preferredCategories = new Set(opts?.preferredCategories ?? [])
+  const preferredCategories = new Set(normalizePreferredCategories(opts?.preferredCategories ?? []))
   const preferredTags = new Set(opts?.preferredTags ?? [])
   const preferredPlatforms = new Set(opts?.preferredPlatforms ?? [])
   const preferredPricing = new Set(opts?.preferredPricing ?? [])
@@ -128,7 +125,7 @@ export function rankToolItems(
   const vectorBoost = opts?.vectorBoost ?? 0
 
   return tools
-    .filter((tool) => tool.status === 'active')
+    .filter((tool) => tool.status === 'active' && tool.placement !== 'inspiration_only')
     .map((tool) => {
       let score = scoreToolMatch(query, tool)
       let sourceLabel: ToolMatch['sourceLabel'] = 'market'

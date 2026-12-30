@@ -1,3 +1,4 @@
+import { TOOL_CATEGORY_LABELS, normalizeToolCategory } from '@/shared/market/tool-labels'
 import type { ToolModel as Tool } from '../../generated/prisma/models/Tool'
 import type { PocketInventoryItem } from '@/shared/user/pocket-types'
 import type {
@@ -35,7 +36,10 @@ export function summarizePreferenceProfile(
   const summary: string[] = []
   if (profile.preferredCategories.length > 0) {
     summary.push(
-      `${MARKET_ACTIVITY_COPY.summaries.preferredCategoriesPrefix} ${profile.preferredCategories.slice(0, 2).join(' / ')} ${MARKET_ACTIVITY_COPY.summaries.preferredCategoriesSuffix}`,
+      `${MARKET_ACTIVITY_COPY.summaries.preferredCategoriesPrefix} ${profile.preferredCategories
+        .slice(0, 2)
+        .map((key) => TOOL_CATEGORY_LABELS[key])
+        .join(' / ')} ${MARKET_ACTIVITY_COPY.summaries.preferredCategoriesSuffix}`,
     )
   }
   if (profile.preferredTags.length > 0) {
@@ -67,7 +71,7 @@ export function inferUserPreferenceProfile(args: {
 
   const collect = (tool: Tool | undefined, weight: number) => {
     if (!tool || weight === 0) return
-    bumpCounter(categoryScores, tool.category as ToolCategory, weight)
+    bumpCounter(categoryScores, normalizeToolCategory(tool.category), weight)
     for (const tag of tool.tags.slice(0, 6)) bumpCounter(tagScores, tag, weight)
     if (tool.platform !== 'unknown')
       bumpCounter(platformScores, tool.platform as ToolPlatform, weight)

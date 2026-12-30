@@ -1,3 +1,4 @@
+import { normalizePreferredCategories } from '@/shared/market/tool-labels'
 import 'server-only'
 
 import { prisma } from '@/server/db/prisma'
@@ -9,8 +10,7 @@ export async function getPreferenceProfileOverride(
   const current = await prisma.preferenceProfileOverride.findUnique({ where: { userId } })
   if (!current) return {}
   return {
-    preferredCategories:
-      current.preferredCategories as PreferenceProfileOverride['preferredCategories'],
+    preferredCategories: normalizePreferredCategories(current.preferredCategories),
     preferredTags: current.preferredTags,
     preferredPlatforms:
       current.preferredPlatforms as PreferenceProfileOverride['preferredPlatforms'],
@@ -27,14 +27,14 @@ export async function savePreferenceProfileOverride(
     where: { userId },
     create: {
       userId,
-      preferredCategories: input.preferredCategories ?? [],
+      preferredCategories: normalizePreferredCategories(input.preferredCategories ?? []),
       preferredTags: input.preferredTags ?? [],
       preferredPlatforms: (input.preferredPlatforms as string[]) ?? [],
       preferredPricing: (input.preferredPricing as string[]) ?? [],
       avoidAuthWall: input.avoidAuthWall ?? null,
     },
     update: {
-      preferredCategories: input.preferredCategories ?? [],
+      preferredCategories: normalizePreferredCategories(input.preferredCategories ?? []),
       preferredTags: input.preferredTags ?? [],
       preferredPlatforms: (input.preferredPlatforms as string[]) ?? [],
       preferredPricing: (input.preferredPricing as string[]) ?? [],

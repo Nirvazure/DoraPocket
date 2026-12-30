@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { keepMarketDataForViewer } from './market'
+import { getMarketToolsQueryOptions, keepMarketDataForViewer } from './market'
 import { queryKeys } from './query-keys'
 
 test('search keeps previous results for the same viewer and clears them on account changes', () => {
@@ -14,4 +14,15 @@ test('search keeps previous results for the same viewer and clears them on accou
     keepMarketDataForViewer(previous, { queryKey: queryKeys.marketTools.search('image') }),
     previous,
   )
+})
+
+test('inspiration never reuses the regular search cache or a different account', () => {
+  const a = getMarketToolsQueryOptions('图标', 'a', true),
+    b = getMarketToolsQueryOptions('图标', 'a')
+  assert.notDeepEqual(a.queryKey, b.queryKey)
+  const tools: [] = []
+  assert.equal(keepMarketDataForViewer(tools, a, 'a', true), tools)
+  assert.equal(keepMarketDataForViewer(tools, a, 'a'), undefined)
+  assert.equal(keepMarketDataForViewer(tools, b, 'a', true), undefined)
+  assert.equal(keepMarketDataForViewer(tools, a, 'b', true), undefined)
 })

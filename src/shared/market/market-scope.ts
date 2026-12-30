@@ -15,27 +15,6 @@ export type MarketNavEntry = readonly [MarketSectionKey, string]
 export const DISCOVER_HOME_SECTION_KEY = 'discover_home' as const
 export const DISCOVER_HOME_SECTION_LABEL = '发现首页'
 
-function createToolGroups() {
-  return {
-    ai_assistant: [],
-    search: [],
-    developer: [],
-    design: [],
-    productivity: [],
-    media: [],
-    learning: [],
-    writing: [],
-    other: [],
-  } satisfies Record<ToolCategory, MarketToolCardItem[]>
-}
-
-function groupTools(tools: MarketToolCardItem[]) {
-  return tools.reduce<Record<ToolCategory, MarketToolCardItem[]>>((groups, tool) => {
-    groups[tool.category].push(tool)
-    return groups
-  }, createToolGroups())
-}
-
 export function buildActivePocketToolIds(inventory: PocketInventoryItem[]): Set<string> {
   return new Set(inventory.filter((item) => !item.archived).map((item) => item.toolId))
 }
@@ -59,19 +38,10 @@ export function buildMarketNavigation(args: {
   categoryCounts: Record<ToolCategory, number>
 } {
   const pocketCount = args.allTools.filter((tool) => args.pocketToolIds.has(tool.id)).length
-  const grouped = groupTools(args.scopedTools)
-
-  const categoryCounts = {
-    ai_assistant: grouped.ai_assistant.length,
-    search: grouped.search.length,
-    developer: grouped.developer.length,
-    design: grouped.design.length,
-    productivity: grouped.productivity.length,
-    media: grouped.media.length,
-    learning: grouped.learning.length,
-    writing: grouped.writing.length,
-    other: grouped.other.length,
-  } satisfies Record<ToolCategory, number>
+  const categoryCounts = Object.fromEntries(
+    TOOL_CATEGORY_ORDER.map((category) => [category, 0]),
+  ) as Record<ToolCategory, number>
+  for (const tool of args.scopedTools) categoryCounts[tool.category]++
 
   const discoverEntries: Array<MarketNavEntry> = TOOL_CATEGORY_ORDER.map(
     (category): MarketNavEntry => [category, TOOL_CATEGORY_LABELS[category]],
@@ -104,6 +74,5 @@ export function resolveCurrentTools(args: {
   if (args.selectedSection === 'pocket' || args.selectedSection === DISCOVER_HOME_SECTION_KEY) {
     return args.scopedTools
   }
-  const grouped = groupTools(args.scopedTools)
-  return grouped[args.selectedSection]
+  return args.scopedTools.filter((tool) => tool.category === args.selectedSection)
 }

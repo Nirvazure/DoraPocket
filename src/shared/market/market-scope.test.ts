@@ -58,7 +58,7 @@ test('buildActivePocketToolIds excludes archived items', () => {
 })
 
 test('pocket scope filters to saved tool ids only', () => {
-  const tools = [baseTool('a', 'ai_assistant'), baseTool('b', 'developer')]
+  const tools = [baseTool('a', 'ai'), baseTool('b', 'development')]
   const pocketToolIds = new Set(['a'])
   const scoped = resolveScopedTools({ scope: 'pocket', tools, pocketToolIds })
   assert.equal(scoped.length, 1)
@@ -66,35 +66,35 @@ test('pocket scope filters to saved tool ids only', () => {
 })
 
 test('category section filters scoped tools in both discover and pocket scope', () => {
-  const tools = [baseTool('a', 'ai_assistant'), baseTool('b', 'developer')]
+  const tools = [baseTool('a', 'ai'), baseTool('b', 'development')]
   const pocketToolIds = new Set(['a', 'b'])
   const scoped = resolveScopedTools({ scope: 'pocket', tools, pocketToolIds })
 
+  assert.equal(resolveCurrentTools({ selectedSection: 'ai', scopedTools: scoped }).length, 1)
   assert.equal(
-    resolveCurrentTools({ selectedSection: 'ai_assistant', scopedTools: scoped }).length,
+    resolveCurrentTools({ selectedSection: 'development', scopedTools: scoped }).length,
     1,
   )
-  assert.equal(resolveCurrentTools({ selectedSection: 'developer', scopedTools: scoped }).length, 1)
 })
 
 test('resolveMarketSection falls back to first category when selected section invalid', () => {
-  const entries = [['ai_assistant', 'AI 助手']] as const
+  const entries = [['ai', 'AI 助手']] as const
   assert.equal(
     resolveMarketSection({
-      selectedSection: 'developer',
+      selectedSection: 'development',
       categoryEntries: entries,
     }),
-    'ai_assistant',
+    'ai',
   )
 })
 
 test('resolveMarketSection falls back when pocket section is selected', () => {
-  const entries = [['ai_assistant', 'AI 助手']] as const
+  const entries = [['ai', 'AI 助手']] as const
   assert.equal(
     resolveMarketSection({
       selectedSection: 'pocket',
       categoryEntries: entries,
     }),
-    'ai_assistant',
+    'ai',
   )
 })

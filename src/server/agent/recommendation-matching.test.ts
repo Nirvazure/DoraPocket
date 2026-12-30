@@ -10,7 +10,7 @@ const matches: ToolMatch[] = ['Tauri', 'Sniffnet', 'Search'].map((name) => ({
     iconUrl: null,
     url: `https://${name.toLowerCase()}.example.com`,
     description: 'Developer framework, network monitor, or search. No cloud file storage.',
-    category: 'developer',
+    category: 'development',
     tags: ['cloud'],
     status: 'active',
     pricingModel: 'free',

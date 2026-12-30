@@ -1,4 +1,5 @@
 import 'server-only'
+import type { SubmissionInput } from '@/shared/market/submission'
 
 import { prisma } from '@/server/db/prisma'
 import { createImportedToolId, updateToolIndex } from '@/server/repositories/tool-repo'
@@ -36,15 +37,7 @@ export async function listMarketSubmissions(userId: string): Promise<MarketSubmi
   return list.map(toMarketSubmission)
 }
 
-export async function createMarketSubmission(
-  userId: string,
-  input: {
-    name: string
-    url: string
-    description: string
-    tags: string[]
-  },
-) {
+export async function createMarketSubmission(userId: string, input: SubmissionInput) {
   const url = input.url.trim()
   const id = createImportedToolId(url)
   const fields = {
@@ -61,7 +54,13 @@ export async function createMarketSubmission(
       where: { OR: [{ id }, { url: { in: urls } }] },
       select: { id: true },
     })
-    const tool = { ...fields, id, category: 'other', createdByUserId: userId }
+    const tool = {
+      ...fields,
+      id,
+      category: input.category ?? 'other',
+      resourceType: input.resourceType ?? 'other',
+      createdByUserId: userId,
+    }
     // ON CONFLICT protects against two first submissions for the same URL.
     const inserted =
       !existing && (await tx.tool.createMany({ data: [tool], skipDuplicates: true })).count === 1

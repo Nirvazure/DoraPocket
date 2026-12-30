@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import type { ToolItem } from '@/shared/market/tool-registry'
+import { rankToolItems, type ToolItem } from '@/shared/market/tool-registry'
 import {
   buildRandomDoorAnalysisPayload,
   buildRandomDoorReason,
@@ -15,7 +15,7 @@ function makeTool(overrides: Partial<ToolItem> = {}): ToolItem {
     iconUrl: null,
     url: 'https://example.com',
     description: 'A useful tool',
-    category: 'developer',
+    category: 'development',
     tags: ['code', 'ship'],
     status: 'active',
     pricingModel: 'freemium',
@@ -29,6 +29,7 @@ function makeTool(overrides: Partial<ToolItem> = {}): ToolItem {
 
 test('isRandomDoorEligible excludes unusable tools', () => {
   assert.equal(isRandomDoorEligible(makeTool()), true)
+  assert.equal(isRandomDoorEligible(makeTool({ placement: 'inspiration_only' })), false)
   assert.equal(isRandomDoorEligible(makeTool({ url: '' })), false)
   assert.equal(isRandomDoorEligible(makeTool({ status: 'inactive' })), false)
 })
@@ -48,7 +49,7 @@ test('pickRandomDoorRecommendation selects from eligible tools only', () => {
 })
 
 test('buildRandomDoorReason returns a short explanation', () => {
-  const reason = buildRandomDoorReason(makeTool({ name: 'Alpha', category: 'search', tags: [] }))
+  const reason = buildRandomDoorReason(makeTool({ name: 'Alpha', category: 'research', tags: [] }))
   assert.equal(typeof reason, 'string')
   assert.ok(reason.length > 0)
 })
@@ -68,4 +69,20 @@ test('buildRandomDoorAnalysisPayload creates a Step 3 recommendation payload', (
   assert.ok(payload.uiPayload.selectionReason.length > 0)
   assert.ok(payload.uiPayload.selectionSignals.length > 0)
   assert.ok(payload.uiPayload.recommendedActions.length > 0)
+})
+
+test('recommendations exclude inspiration-only and inactive entries even for saved or vector-matched tools', () => {
+  const hidden = makeTool({ placement: 'inspiration_only' })
+  const inactive = makeTool({ id: 'inactive', status: 'inactive' })
+  const active = makeTool({ id: 'active' })
+  const matches = rankToolItems([hidden, inactive, active], 'code', {
+    preferredCategories: ['developer'],
+    savedToolIds: [hidden.id, inactive.id],
+    vectorSimilarity: new Map([[hidden.id, 1]]),
+  })
+  assert.deepEqual(
+    matches.map((m) => m.tool.id),
+    [active.id],
+  )
+  assert.equal(matches[0].score, rankToolItems([active], 'code')[0].score + 14)
 })

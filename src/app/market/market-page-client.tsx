@@ -1,8 +1,13 @@
 'use client'
 
-import Image from 'next/image'
+import { PersonalLibrary } from './_components/personal-library'
+import {
+  RESOURCE_TYPE_LABELS,
+  isResourceType,
+  type ResourceType,
+} from '@/shared/market/resource-types'
 import { useMemo, useState, useSyncExternalStore } from 'react'
-import { LogIn, Store } from 'lucide-react'
+import { LogIn, Store, FolderHeart } from 'lucide-react'
 import { AppNav } from '@/components/common/app-nav'
 import { PageShell } from '@/components/common/page-shell'
 import { UnifiedTopBar } from '@/components/common/unified-top-bar'
@@ -31,7 +36,6 @@ import { useAuthSessionQuery } from '@/lib/query/auth-session'
 import {
   useDeleteMarketToolMutation,
   useMarketReviewAggregatesQuery,
-  useMarketToolsByIdsQuery,
   useMarketToolsQuery,
   useSaveMarketFeedbackMutation,
   useSubmitMarketToolMutation,
@@ -89,6 +93,7 @@ function rankFeaturedTool(tool: {
 }
 
 export function MarketPageClient({ initialSection = null }: MarketPageClientProps) {
+  const [resource, setResource] = useState<ResourceType | 'all'>('all')
   const [query, setQuery] = useState('')
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [pendingDeleteToolId, setPendingDeleteToolId] = useState<string | null>(null)
@@ -108,7 +113,7 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
     isFetching: marketToolsFetching,
     isError: marketToolsError,
     refetch: refetchMarketTools,
-  } = useMarketToolsQuery(debouncedQuery)
+  } = useMarketToolsQuery(debouncedQuery, resource === 'inspiration')
   const { data: reviewAggregates = {}, isPending: reviewAggregatesPending } =
     useMarketReviewAggregatesQuery()
   const hasMounted = useSyncExternalStore(
@@ -121,9 +126,6 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
   const showGridSkeleton = !showInitialSkeleton && marketToolsFetching
 
   const pocketToolIds = useMemo(() => buildActivePocketToolIds(pocketInventory), [pocketInventory])
-  const pocketToolIdList = useMemo(() => [...pocketToolIds], [pocketToolIds])
-  const { data: pocketResolvedTools = [] } = useMarketToolsByIdsQuery(pocketToolIdList)
-
   const authUser =
     authSession != null &&
     authSession.authenticated === true &&
@@ -136,26 +138,25 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
   const viewerUserId = authUser?.id ?? null
 
   const mergedMarketTools = useMemo(() => {
-    const byId = new Map(marketTools.map((tool) => [tool.id, tool]))
-    for (const tool of pocketResolvedTools) {
-      byId.set(tool.id, tool)
-    }
-    return [...byId.values()].map((tool) => ({
-      ...tool,
-      isOwnedByViewer: resolveIsOwnedByViewer(tool.createdByUserId, viewerUserId),
-    }))
-  }, [marketTools, pocketResolvedTools, viewerUserId])
+    return marketTools
+      .filter(
+        (tool) =>
+          resource === 'all' ||
+          (tool.resourceType ?? 'other') === resource ||
+          (resource === 'inspiration' && tool.placement === 'inspiration_only'),
+      )
+      .map((tool) => ({
+        ...tool,
+        isOwnedByViewer: resolveIsOwnedByViewer(tool.createdByUserId, viewerUserId),
+      }))
+  }, [marketTools, resource, viewerUserId])
 
-  const unavailablePocketToolIds = useMemo(() => {
-    const resolved = new Set(pocketResolvedTools.map((tool) => tool.id))
-    return pocketToolIdList.filter((id) => !resolved.has(id))
-  }, [pocketResolvedTools, pocketToolIdList])
   const toolCardActions = useAuthenticatedToolActions({
     authPending,
     isAuthenticated,
     markToolUsed: markToolUsedMutation.mutate,
     saveToolToPocket: saveToolToPocketMutation.mutate,
-    getSourceQuestion: () => (initialSection === 'pocket' ? '从我的口袋打开' : '从道具库收进口袋'),
+    getSourceQuestion: () => '从道具库收进口袋',
   })
 
   const pendingDeleteTool = useMemo(
@@ -195,13 +196,14 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
   const marketModel = useMarketPageModel(
     mergedMarketTools,
     reviewAggregates,
-    submitMarketToolMutation.mutate,
+    submitMarketToolMutation.mutateAsync,
     { pocketToolIds, initialSection, query, onQueryChange: setQuery },
   )
 
   const hasQuery = marketModel.query.trim().length > 0
   const showDiscoverHomepage =
     marketModel.marketScope === 'discover' &&
+    resource === 'all' &&
     !hasQuery &&
     marketModel.selectedSection === DISCOVER_HOME_SECTION_KEY
 
@@ -219,13 +221,8 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
     [mergedMarketTools, reviewAggregates],
   )
 
-  const showPocketLoginState = marketModel.marketScope === 'pocket' && !isAuthenticated
-  const showPocketEmptyState =
-    marketModel.marketScope === 'pocket' &&
-    isAuthenticated &&
-    marketModel.totalPocketCount === 0 &&
-    unavailablePocketToolIds.length === 0
-
+  const inPocket = marketModel.marketScope === 'pocket'
+  const loading = inPocket ? !hasMounted || authPending : showInitialSkeleton
   return (
     <PageShell
       className="overflow-hidden"
@@ -238,8 +235,35 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
         />
       }
     >
-      {showInitialSkeleton ? (
+      {loading ? (
         <MarketPageSkeleton />
+      ) : inPocket ? (
+        <div className="dp-market-content-shell mb-16">
+          {viewerUserId ? (
+            <PersonalLibrary key={viewerUserId} userId={viewerUserId} />
+          ) : (
+            <DisplayPanel className="rounded-[1.8rem] border-dashed border-slate-200 bg-slate-50/80 shadow-none">
+              <DisplayPanelContent className="space-y-3 p-6 text-center">
+                <DisplayPanelTitle className="text-xl text-slate-950">
+                  先登录，再管理口袋里的工具
+                </DisplayPanelTitle>
+                <DisplayPanelDescription className="text-sm text-slate-600">
+                  登录后，DoraPocket 才能为你同步收藏和使用记录。
+                </DisplayPanelDescription>
+                <a
+                  href="/login"
+                  className={cn(
+                    buttonVariants({ variant: 'default' }),
+                    'mt-2 inline-flex h-10 rounded-full px-4 text-sm font-bold',
+                  )}
+                >
+                  <LogIn className="h-4 w-4" />
+                  去登录
+                </a>
+              </DisplayPanelContent>
+            </DisplayPanel>
+          )}
+        </div>
       ) : (
         <div
           className={cn('dp-market-workbench', sidebarCollapsed && 'dp-market-workbench-collapsed')}
@@ -262,6 +286,24 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
               query={marketModel.query}
               onQueryChange={marketModel.setQuery}
               onOpenSubmit={() => marketModel.setSubmitOpen(true)}
+              rightSlot={
+                <select
+                  aria-label="资源类型"
+                  value={resource}
+                  className="h-10 rounded-full border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 focus-visible:ring-2 focus-visible:ring-primary"
+                  onChange={(e) => {
+                    const next = e.currentTarget.value
+                    setResource(isResourceType(next) ? next : 'all')
+                  }}
+                >
+                  <option value="all">全部类型</option>
+                  {Object.entries(RESOURCE_TYPE_LABELS).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {key === 'inspiration' ? '灵感专区' : label}
+                    </option>
+                  ))}
+                </select>
+              }
             />
 
             <div className="dp-market-body-slot px-1 pb-1">
@@ -285,47 +327,7 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
                     </Button>
                   </DisplayPanelContent>
                 </DisplayPanel>
-              ) : showPocketLoginState ? (
-                <DisplayPanel className="rounded-[1.8rem] border-dashed border-slate-200 bg-slate-50/80 shadow-none">
-                  <DisplayPanelContent className="space-y-3 p-6 text-center">
-                    <DisplayPanelTitle className="text-xl text-slate-950">
-                      先登录，再管理口袋里的工具
-                    </DisplayPanelTitle>
-                    <DisplayPanelDescription className="text-sm text-slate-600">
-                      登录后，DoraPocket 才能为你同步收藏和使用记录。
-                    </DisplayPanelDescription>
-                    <a
-                      href="/login"
-                      className={cn(
-                        buttonVariants({ variant: 'default' }),
-                        'mt-2 inline-flex h-10 rounded-full px-4 text-sm font-bold',
-                      )}
-                    >
-                      <LogIn className="h-4 w-4" />
-                      去登录
-                    </a>
-                  </DisplayPanelContent>
-                </DisplayPanel>
-              ) : showPocketEmptyState ? (
-                <DisplayPanel className="rounded-[1.8rem] border-dashed border-slate-200 bg-slate-50/80 shadow-none">
-                  <DisplayPanelContent className="space-y-3 p-6 text-center">
-                    <DisplayPanelTitle className="text-xl text-slate-950">
-                      {PAGE_COPY.market.pocketEmptyTitle}
-                    </DisplayPanelTitle>
-                    <DisplayPanelDescription className="text-sm text-slate-600">
-                      {PAGE_COPY.market.pocketEmptyDescription}
-                    </DisplayPanelDescription>
-                    <Button
-                      type="button"
-                      className="mt-2 h-10 rounded-full px-4 text-sm font-bold"
-                      onClick={() => marketModel.setScope('discover')}
-                    >
-                      {PAGE_COPY.market.pocketEmptyAction}
-                    </Button>
-                  </DisplayPanelContent>
-                </DisplayPanel>
-              ) : marketModel.currentCategoryTools.length === 0 &&
-                unavailablePocketToolIds.length === 0 ? (
+              ) : marketModel.currentCategoryTools.length === 0 ? (
                 <DisplayPanel className="rounded-[1.8rem] border-dashed border-slate-200 bg-slate-50/80 shadow-none">
                   <DisplayPanelContent className="space-y-2 p-6 text-center">
                     <DisplayPanelTitle className="text-xl text-slate-950">
@@ -351,9 +353,6 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
                   <MarketToolGrid
                     tools={marketModel.currentCategoryTools}
                     savedToolIds={pocketToolIds}
-                    unavailableToolIds={
-                      marketModel.marketScope === 'pocket' ? unavailablePocketToolIds : []
-                    }
                     onSaveTool={toolCardActions.saveTool}
                     onRemoveTool={(toolId) => removeToolFromPocketMutation.mutate({ toolId })}
                     onOpenTool={toolCardActions.openTool}
@@ -367,7 +366,7 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
         </div>
       )}
 
-      {!showInitialSkeleton ? (
+      {!loading ? (
         <button
           type="button"
           className="dp-market-pocket-fab"
@@ -378,7 +377,7 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
         >
           <span className="dp-market-pocket-fab-image">
             {marketModel.marketScope === 'discover' ? (
-              <Image src="/images/pocket.png" alt="" fill sizes="64px" className="object-contain" />
+              <FolderHeart className="dp-market-pocket-fab-glyph" />
             ) : (
               <Store className="dp-market-pocket-fab-glyph" />
             )}
@@ -394,6 +393,8 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
         draft={marketModel.draft}
         onClose={() => marketModel.setSubmitOpen(false)}
         onDraftChange={marketModel.setDraft}
+        pending={submitMarketToolMutation.isPending}
+        error={marketModel.submissionError}
         onSubmit={marketModel.submitDraft}
       />
 

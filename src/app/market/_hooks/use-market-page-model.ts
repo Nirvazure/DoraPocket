@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useMemo, useState } from 'react'
 import type { MarketReviewAggregate } from '@/shared/market/market-types'
@@ -16,18 +16,19 @@ import {
   type MarketToolCardItem,
 } from '@/shared/market/market-scope'
 
-type Draft = {
-  name: string
-  url: string
-  description: string
-  tags: string
-}
+import {
+  submissionSchema,
+  type SubmissionDraft as Draft,
+  type SubmissionInput,
+} from '@/shared/market/submission'
 
 export const EMPTY_MARKET_DRAFT: Draft = {
   name: '',
   url: '',
   description: '',
   tags: '',
+  category: 'other',
+  resourceType: 'website',
 }
 
 export type {
@@ -46,16 +47,12 @@ type UseMarketPageModelOptions = {
 export function useMarketPageModel(
   toolsSource: ToolItem[],
   reviewAggregates: Record<string, MarketReviewAggregate>,
-  submitMarketTool: (input: {
-    name: string
-    url: string
-    description: string
-    tags: string[]
-  }) => void,
+  submitMarketTool: (input: SubmissionInput) => Promise<unknown>,
   options: UseMarketPageModelOptions,
 ) {
   const { pocketToolIds, initialSection = null, query, onQueryChange } = options
   const [submitOpen, setSubmitOpen] = useState(false)
+  const [submissionError, setSubmissionError] = useState<string | null>(null)
   const [draft, setDraft] = useState<Draft>(EMPTY_MARKET_DRAFT)
   const [marketScope, setMarketScope] = useState<MarketScope>(
     initialSection === 'pocket' ? 'pocket' : 'discover',
@@ -121,17 +118,25 @@ export function useMarketPageModel(
     setSelectedSection(key)
   }
 
-  const submitDraft = () => {
-    if (!draft.name.trim() || !draft.url.trim() || !draft.description.trim()) return
-    submitMarketTool({
-      name: draft.name,
-      url: draft.url,
-      description: draft.description,
+  const submitDraft = async () => {
+    const parsed = submissionSchema.safeParse({
+      ...draft,
       tags: draft.tags
-        .split(',')
+        .split(/[,，]/)
         .map((tag) => tag.trim())
         .filter(Boolean),
     })
+    if (!parsed.success) {
+      setSubmissionError('请核对公开网址、名称和描述，标签最多 8 个。')
+      return
+    }
+    setSubmissionError(null)
+    try {
+      await submitMarketTool(parsed.data)
+    } catch {
+      setSubmissionError('提交失败，已保留内容。请检查登录状态和网络后重试。')
+      return
+    }
     setDraft(EMPTY_MARKET_DRAFT)
     setSubmitOpen(false)
   }
@@ -161,5 +166,6 @@ export function useMarketPageModel(
     openReviewTool: setReviewToolId,
     closeReviewTool: () => setReviewToolId(null),
     submitDraft,
+    submissionError,
   }
 }

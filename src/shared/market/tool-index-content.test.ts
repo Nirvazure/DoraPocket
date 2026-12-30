@@ -13,7 +13,11 @@ test('index content has fixed canonical lines and model-dependent hashes', () =>
   const first = buildToolIndex(tool, { model: 'text-embedding-v3', dimensions: 1024 })
   assert.equal(
     first.content,
-    'Name: Demo\nDescription: Find useful tools\nCategory: search\nTags: AI, web',
+    'Name: Demo\nDescription: Find useful tools\nCategory: research 搜索研究\nType: other 其他资源\nTags: AI, web',
+  )
+  assert.notEqual(
+    first.contentHash,
+    buildToolIndex({ ...tool, resourceType: 'github' }).contentHash,
   )
   assert.equal(
     first.contentHash,

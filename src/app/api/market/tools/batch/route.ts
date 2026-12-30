@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     }
 
     const tools = await prisma.tool.findMany({
-      where: { id: { in: ids }, status: 'active' },
+      where: { id: { in: ids }, status: 'active', placement: 'standard' },
       include: {
         marketFeedback: { select: { vote: true } },
         toolActivities: { select: { saves: true, opens: true } },

@@ -27,10 +27,12 @@ export type AggregatePocketItem = {
 }
 
 export type PocketItemAvgAggregateOutputType = {
+  personalRating: number | null
   useCount: number | null
 }
 
 export type PocketItemSumAggregateOutputType = {
+  personalRating: number | null
   useCount: number | null
 }
 
@@ -38,8 +40,18 @@ export type PocketItemMinAggregateOutputType = {
   id: string | null
   userId: string | null
   toolId: string | null
+  privateToolId: string | null
+  folderId: string | null
+  usageStatus: string | null
+  personalRating: number | null
+  personalNote: string | null
+  customName: string | null
+  customDescription: string | null
+  customIcon: string | null
+  originalUrl: string | null
   savedAt: Date | null
   lastUsedAt: Date | null
+  updatedAt: Date | null
   useCount: number | null
   pinned: boolean | null
   purchased: boolean | null
@@ -51,8 +63,18 @@ export type PocketItemMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   toolId: string | null
+  privateToolId: string | null
+  folderId: string | null
+  usageStatus: string | null
+  personalRating: number | null
+  personalNote: string | null
+  customName: string | null
+  customDescription: string | null
+  customIcon: string | null
+  originalUrl: string | null
   savedAt: Date | null
   lastUsedAt: Date | null
+  updatedAt: Date | null
   useCount: number | null
   pinned: boolean | null
   purchased: boolean | null
@@ -64,8 +86,19 @@ export type PocketItemCountAggregateOutputType = {
   id: number
   userId: number
   toolId: number
+  privateToolId: number
+  folderId: number
+  usageStatus: number
+  personalRating: number
+  personalNote: number
+  customName: number
+  customDescription: number
+  customIcon: number
+  originalLogo: number
+  originalUrl: number
   savedAt: number
   lastUsedAt: number
+  updatedAt: number
   useCount: number
   pinned: number
   purchased: number
@@ -76,10 +109,12 @@ export type PocketItemCountAggregateOutputType = {
 
 
 export type PocketItemAvgAggregateInputType = {
+  personalRating?: true
   useCount?: true
 }
 
 export type PocketItemSumAggregateInputType = {
+  personalRating?: true
   useCount?: true
 }
 
@@ -87,8 +122,18 @@ export type PocketItemMinAggregateInputType = {
   id?: true
   userId?: true
   toolId?: true
+  privateToolId?: true
+  folderId?: true
+  usageStatus?: true
+  personalRating?: true
+  personalNote?: true
+  customName?: true
+  customDescription?: true
+  customIcon?: true
+  originalUrl?: true
   savedAt?: true
   lastUsedAt?: true
+  updatedAt?: true
   useCount?: true
   pinned?: true
   purchased?: true
@@ -100,8 +145,18 @@ export type PocketItemMaxAggregateInputType = {
   id?: true
   userId?: true
   toolId?: true
+  privateToolId?: true
+  folderId?: true
+  usageStatus?: true
+  personalRating?: true
+  personalNote?: true
+  customName?: true
+  customDescription?: true
+  customIcon?: true
+  originalUrl?: true
   savedAt?: true
   lastUsedAt?: true
+  updatedAt?: true
   useCount?: true
   pinned?: true
   purchased?: true
@@ -113,8 +168,19 @@ export type PocketItemCountAggregateInputType = {
   id?: true
   userId?: true
   toolId?: true
+  privateToolId?: true
+  folderId?: true
+  usageStatus?: true
+  personalRating?: true
+  personalNote?: true
+  customName?: true
+  customDescription?: true
+  customIcon?: true
+  originalLogo?: true
+  originalUrl?: true
   savedAt?: true
   lastUsedAt?: true
+  updatedAt?: true
   useCount?: true
   pinned?: true
   purchased?: true
@@ -212,9 +278,20 @@ export type PocketItemGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inter
 export type PocketItemGroupByOutputType = {
   id: string
   userId: string
-  toolId: string
+  toolId: string | null
+  privateToolId: string | null
+  folderId: string | null
+  usageStatus: string
+  personalRating: number | null
+  personalNote: string
+  customName: string | null
+  customDescription: string | null
+  customIcon: string | null
+  originalLogo: runtime.JsonValue | null
+  originalUrl: string | null
   savedAt: Date
-  lastUsedAt: Date
+  lastUsedAt: Date | null
+  updatedAt: Date
   useCount: number
   pinned: boolean
   purchased: boolean
@@ -248,24 +325,48 @@ export type PocketItemWhereInput = {
   NOT?: Prisma.PocketItemWhereInput | Prisma.PocketItemWhereInput[]
   id?: Prisma.StringFilter<"PocketItem"> | string
   userId?: Prisma.StringFilter<"PocketItem"> | string
-  toolId?: Prisma.StringFilter<"PocketItem"> | string
+  toolId?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  privateToolId?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  folderId?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  usageStatus?: Prisma.StringFilter<"PocketItem"> | string
+  personalRating?: Prisma.IntNullableFilter<"PocketItem"> | number | null
+  personalNote?: Prisma.StringFilter<"PocketItem"> | string
+  customName?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  customDescription?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  customIcon?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  originalLogo?: Prisma.JsonNullableFilter<"PocketItem">
+  originalUrl?: Prisma.StringNullableFilter<"PocketItem"> | string | null
   savedAt?: Prisma.DateTimeFilter<"PocketItem"> | Date | string
-  lastUsedAt?: Prisma.DateTimeFilter<"PocketItem"> | Date | string
+  lastUsedAt?: Prisma.DateTimeNullableFilter<"PocketItem"> | Date | string | null
+  updatedAt?: Prisma.DateTimeFilter<"PocketItem"> | Date | string
   useCount?: Prisma.IntFilter<"PocketItem"> | number
   pinned?: Prisma.BoolFilter<"PocketItem"> | boolean
   purchased?: Prisma.BoolFilter<"PocketItem"> | boolean
   archived?: Prisma.BoolFilter<"PocketItem"> | boolean
   sourceQuestion?: Prisma.StringNullableFilter<"PocketItem"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  tool?: Prisma.XOR<Prisma.ToolScalarRelationFilter, Prisma.ToolWhereInput>
+  tool?: Prisma.XOR<Prisma.ToolNullableScalarRelationFilter, Prisma.ToolWhereInput> | null
+  privateTool?: Prisma.XOR<Prisma.PrivateToolNullableScalarRelationFilter, Prisma.PrivateToolWhereInput> | null
+  folder?: Prisma.XOR<Prisma.PocketFolderNullableScalarRelationFilter, Prisma.PocketFolderWhereInput> | null
 }
 
 export type PocketItemOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  toolId?: Prisma.SortOrder
+  toolId?: Prisma.SortOrderInput | Prisma.SortOrder
+  privateToolId?: Prisma.SortOrderInput | Prisma.SortOrder
+  folderId?: Prisma.SortOrderInput | Prisma.SortOrder
+  usageStatus?: Prisma.SortOrder
+  personalRating?: Prisma.SortOrderInput | Prisma.SortOrder
+  personalNote?: Prisma.SortOrder
+  customName?: Prisma.SortOrderInput | Prisma.SortOrder
+  customDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  customIcon?: Prisma.SortOrderInput | Prisma.SortOrder
+  originalLogo?: Prisma.SortOrderInput | Prisma.SortOrder
+  originalUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   savedAt?: Prisma.SortOrder
-  lastUsedAt?: Prisma.SortOrder
+  lastUsedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   useCount?: Prisma.SortOrder
   pinned?: Prisma.SortOrder
   purchased?: Prisma.SortOrder
@@ -273,33 +374,60 @@ export type PocketItemOrderByWithRelationInput = {
   sourceQuestion?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   tool?: Prisma.ToolOrderByWithRelationInput
+  privateTool?: Prisma.PrivateToolOrderByWithRelationInput
+  folder?: Prisma.PocketFolderOrderByWithRelationInput
 }
 
 export type PocketItemWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   userId_toolId?: Prisma.PocketItemUserIdToolIdCompoundUniqueInput
+  userId_privateToolId?: Prisma.PocketItemUserIdPrivateToolIdCompoundUniqueInput
   AND?: Prisma.PocketItemWhereInput | Prisma.PocketItemWhereInput[]
   OR?: Prisma.PocketItemWhereInput[]
   NOT?: Prisma.PocketItemWhereInput | Prisma.PocketItemWhereInput[]
   userId?: Prisma.StringFilter<"PocketItem"> | string
-  toolId?: Prisma.StringFilter<"PocketItem"> | string
+  toolId?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  privateToolId?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  folderId?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  usageStatus?: Prisma.StringFilter<"PocketItem"> | string
+  personalRating?: Prisma.IntNullableFilter<"PocketItem"> | number | null
+  personalNote?: Prisma.StringFilter<"PocketItem"> | string
+  customName?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  customDescription?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  customIcon?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  originalLogo?: Prisma.JsonNullableFilter<"PocketItem">
+  originalUrl?: Prisma.StringNullableFilter<"PocketItem"> | string | null
   savedAt?: Prisma.DateTimeFilter<"PocketItem"> | Date | string
-  lastUsedAt?: Prisma.DateTimeFilter<"PocketItem"> | Date | string
+  lastUsedAt?: Prisma.DateTimeNullableFilter<"PocketItem"> | Date | string | null
+  updatedAt?: Prisma.DateTimeFilter<"PocketItem"> | Date | string
   useCount?: Prisma.IntFilter<"PocketItem"> | number
   pinned?: Prisma.BoolFilter<"PocketItem"> | boolean
   purchased?: Prisma.BoolFilter<"PocketItem"> | boolean
   archived?: Prisma.BoolFilter<"PocketItem"> | boolean
   sourceQuestion?: Prisma.StringNullableFilter<"PocketItem"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  tool?: Prisma.XOR<Prisma.ToolScalarRelationFilter, Prisma.ToolWhereInput>
-}, "id" | "userId_toolId">
+  tool?: Prisma.XOR<Prisma.ToolNullableScalarRelationFilter, Prisma.ToolWhereInput> | null
+  privateTool?: Prisma.XOR<Prisma.PrivateToolNullableScalarRelationFilter, Prisma.PrivateToolWhereInput> | null
+  folder?: Prisma.XOR<Prisma.PocketFolderNullableScalarRelationFilter, Prisma.PocketFolderWhereInput> | null
+}, "id" | "userId_toolId" | "userId_privateToolId">
 
 export type PocketItemOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  toolId?: Prisma.SortOrder
+  toolId?: Prisma.SortOrderInput | Prisma.SortOrder
+  privateToolId?: Prisma.SortOrderInput | Prisma.SortOrder
+  folderId?: Prisma.SortOrderInput | Prisma.SortOrder
+  usageStatus?: Prisma.SortOrder
+  personalRating?: Prisma.SortOrderInput | Prisma.SortOrder
+  personalNote?: Prisma.SortOrder
+  customName?: Prisma.SortOrderInput | Prisma.SortOrder
+  customDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  customIcon?: Prisma.SortOrderInput | Prisma.SortOrder
+  originalLogo?: Prisma.SortOrderInput | Prisma.SortOrder
+  originalUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   savedAt?: Prisma.SortOrder
-  lastUsedAt?: Prisma.SortOrder
+  lastUsedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   useCount?: Prisma.SortOrder
   pinned?: Prisma.SortOrder
   purchased?: Prisma.SortOrder
@@ -318,9 +446,20 @@ export type PocketItemScalarWhereWithAggregatesInput = {
   NOT?: Prisma.PocketItemScalarWhereWithAggregatesInput | Prisma.PocketItemScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"PocketItem"> | string
   userId?: Prisma.StringWithAggregatesFilter<"PocketItem"> | string
-  toolId?: Prisma.StringWithAggregatesFilter<"PocketItem"> | string
+  toolId?: Prisma.StringNullableWithAggregatesFilter<"PocketItem"> | string | null
+  privateToolId?: Prisma.StringNullableWithAggregatesFilter<"PocketItem"> | string | null
+  folderId?: Prisma.StringNullableWithAggregatesFilter<"PocketItem"> | string | null
+  usageStatus?: Prisma.StringWithAggregatesFilter<"PocketItem"> | string
+  personalRating?: Prisma.IntNullableWithAggregatesFilter<"PocketItem"> | number | null
+  personalNote?: Prisma.StringWithAggregatesFilter<"PocketItem"> | string
+  customName?: Prisma.StringNullableWithAggregatesFilter<"PocketItem"> | string | null
+  customDescription?: Prisma.StringNullableWithAggregatesFilter<"PocketItem"> | string | null
+  customIcon?: Prisma.StringNullableWithAggregatesFilter<"PocketItem"> | string | null
+  originalLogo?: Prisma.JsonNullableWithAggregatesFilter<"PocketItem">
+  originalUrl?: Prisma.StringNullableWithAggregatesFilter<"PocketItem"> | string | null
   savedAt?: Prisma.DateTimeWithAggregatesFilter<"PocketItem"> | Date | string
-  lastUsedAt?: Prisma.DateTimeWithAggregatesFilter<"PocketItem"> | Date | string
+  lastUsedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PocketItem"> | Date | string | null
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PocketItem"> | Date | string
   useCount?: Prisma.IntWithAggregatesFilter<"PocketItem"> | number
   pinned?: Prisma.BoolWithAggregatesFilter<"PocketItem"> | boolean
   purchased?: Prisma.BoolWithAggregatesFilter<"PocketItem"> | boolean
@@ -330,23 +469,45 @@ export type PocketItemScalarWhereWithAggregatesInput = {
 
 export type PocketItemCreateInput = {
   id?: string
+  usageStatus?: string
+  personalRating?: number | null
+  personalNote?: string
+  customName?: string | null
+  customDescription?: string | null
+  customIcon?: string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: string | null
   savedAt?: Date | string
-  lastUsedAt?: Date | string
+  lastUsedAt?: Date | string | null
+  updatedAt?: Date | string
   useCount?: number
   pinned?: boolean
   purchased?: boolean
   archived?: boolean
   sourceQuestion?: string | null
   user: Prisma.UserCreateNestedOneWithoutPocketItemsInput
-  tool: Prisma.ToolCreateNestedOneWithoutPocketItemsInput
+  tool?: Prisma.ToolCreateNestedOneWithoutPocketItemsInput
+  privateTool?: Prisma.PrivateToolCreateNestedOneWithoutItemInput
+  folder?: Prisma.PocketFolderCreateNestedOneWithoutItemsInput
 }
 
 export type PocketItemUncheckedCreateInput = {
   id?: string
   userId: string
-  toolId: string
+  toolId?: string | null
+  privateToolId?: string | null
+  folderId?: string | null
+  usageStatus?: string
+  personalRating?: number | null
+  personalNote?: string
+  customName?: string | null
+  customDescription?: string | null
+  customIcon?: string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: string | null
   savedAt?: Date | string
-  lastUsedAt?: Date | string
+  lastUsedAt?: Date | string | null
+  updatedAt?: Date | string
   useCount?: number
   pinned?: boolean
   purchased?: boolean
@@ -356,23 +517,45 @@ export type PocketItemUncheckedCreateInput = {
 
 export type PocketItemUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  lastUsedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sourceQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutPocketItemsNestedInput
-  tool?: Prisma.ToolUpdateOneRequiredWithoutPocketItemsNestedInput
+  tool?: Prisma.ToolUpdateOneWithoutPocketItemsNestedInput
+  privateTool?: Prisma.PrivateToolUpdateOneWithoutItemNestedInput
+  folder?: Prisma.PocketFolderUpdateOneWithoutItemsNestedInput
 }
 
 export type PocketItemUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  toolId?: Prisma.StringFieldUpdateOperationsInput | string
+  toolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  privateToolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  lastUsedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -383,9 +566,20 @@ export type PocketItemUncheckedUpdateInput = {
 export type PocketItemCreateManyInput = {
   id?: string
   userId: string
-  toolId: string
+  toolId?: string | null
+  privateToolId?: string | null
+  folderId?: string | null
+  usageStatus?: string
+  personalRating?: number | null
+  personalNote?: string
+  customName?: string | null
+  customDescription?: string | null
+  customIcon?: string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: string | null
   savedAt?: Date | string
-  lastUsedAt?: Date | string
+  lastUsedAt?: Date | string | null
+  updatedAt?: Date | string
   useCount?: number
   pinned?: boolean
   purchased?: boolean
@@ -395,8 +589,17 @@ export type PocketItemCreateManyInput = {
 
 export type PocketItemUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  lastUsedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -407,9 +610,20 @@ export type PocketItemUpdateManyMutationInput = {
 export type PocketItemUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  toolId?: Prisma.StringFieldUpdateOperationsInput | string
+  toolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  privateToolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  lastUsedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -427,17 +641,38 @@ export type PocketItemOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type PocketItemNullableScalarRelationFilter = {
+  is?: Prisma.PocketItemWhereInput | null
+  isNot?: Prisma.PocketItemWhereInput | null
+}
+
 export type PocketItemUserIdToolIdCompoundUniqueInput = {
   userId: string
   toolId: string
+}
+
+export type PocketItemUserIdPrivateToolIdCompoundUniqueInput = {
+  userId: string
+  privateToolId: string
 }
 
 export type PocketItemCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   toolId?: Prisma.SortOrder
+  privateToolId?: Prisma.SortOrder
+  folderId?: Prisma.SortOrder
+  usageStatus?: Prisma.SortOrder
+  personalRating?: Prisma.SortOrder
+  personalNote?: Prisma.SortOrder
+  customName?: Prisma.SortOrder
+  customDescription?: Prisma.SortOrder
+  customIcon?: Prisma.SortOrder
+  originalLogo?: Prisma.SortOrder
+  originalUrl?: Prisma.SortOrder
   savedAt?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   useCount?: Prisma.SortOrder
   pinned?: Prisma.SortOrder
   purchased?: Prisma.SortOrder
@@ -446,6 +681,7 @@ export type PocketItemCountOrderByAggregateInput = {
 }
 
 export type PocketItemAvgOrderByAggregateInput = {
+  personalRating?: Prisma.SortOrder
   useCount?: Prisma.SortOrder
 }
 
@@ -453,8 +689,18 @@ export type PocketItemMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   toolId?: Prisma.SortOrder
+  privateToolId?: Prisma.SortOrder
+  folderId?: Prisma.SortOrder
+  usageStatus?: Prisma.SortOrder
+  personalRating?: Prisma.SortOrder
+  personalNote?: Prisma.SortOrder
+  customName?: Prisma.SortOrder
+  customDescription?: Prisma.SortOrder
+  customIcon?: Prisma.SortOrder
+  originalUrl?: Prisma.SortOrder
   savedAt?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   useCount?: Prisma.SortOrder
   pinned?: Prisma.SortOrder
   purchased?: Prisma.SortOrder
@@ -466,8 +712,18 @@ export type PocketItemMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   toolId?: Prisma.SortOrder
+  privateToolId?: Prisma.SortOrder
+  folderId?: Prisma.SortOrder
+  usageStatus?: Prisma.SortOrder
+  personalRating?: Prisma.SortOrder
+  personalNote?: Prisma.SortOrder
+  customName?: Prisma.SortOrder
+  customDescription?: Prisma.SortOrder
+  customIcon?: Prisma.SortOrder
+  originalUrl?: Prisma.SortOrder
   savedAt?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   useCount?: Prisma.SortOrder
   pinned?: Prisma.SortOrder
   purchased?: Prisma.SortOrder
@@ -476,6 +732,7 @@ export type PocketItemMinOrderByAggregateInput = {
 }
 
 export type PocketItemSumOrderByAggregateInput = {
+  personalRating?: Prisma.SortOrder
   useCount?: Prisma.SortOrder
 }
 
@@ -563,8 +820,82 @@ export type PocketItemUncheckedUpdateManyWithoutToolNestedInput = {
   deleteMany?: Prisma.PocketItemScalarWhereInput | Prisma.PocketItemScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
+export type PocketItemCreateNestedManyWithoutFolderInput = {
+  create?: Prisma.XOR<Prisma.PocketItemCreateWithoutFolderInput, Prisma.PocketItemUncheckedCreateWithoutFolderInput> | Prisma.PocketItemCreateWithoutFolderInput[] | Prisma.PocketItemUncheckedCreateWithoutFolderInput[]
+  connectOrCreate?: Prisma.PocketItemCreateOrConnectWithoutFolderInput | Prisma.PocketItemCreateOrConnectWithoutFolderInput[]
+  createMany?: Prisma.PocketItemCreateManyFolderInputEnvelope
+  connect?: Prisma.PocketItemWhereUniqueInput | Prisma.PocketItemWhereUniqueInput[]
+}
+
+export type PocketItemUncheckedCreateNestedManyWithoutFolderInput = {
+  create?: Prisma.XOR<Prisma.PocketItemCreateWithoutFolderInput, Prisma.PocketItemUncheckedCreateWithoutFolderInput> | Prisma.PocketItemCreateWithoutFolderInput[] | Prisma.PocketItemUncheckedCreateWithoutFolderInput[]
+  connectOrCreate?: Prisma.PocketItemCreateOrConnectWithoutFolderInput | Prisma.PocketItemCreateOrConnectWithoutFolderInput[]
+  createMany?: Prisma.PocketItemCreateManyFolderInputEnvelope
+  connect?: Prisma.PocketItemWhereUniqueInput | Prisma.PocketItemWhereUniqueInput[]
+}
+
+export type PocketItemUpdateManyWithoutFolderNestedInput = {
+  create?: Prisma.XOR<Prisma.PocketItemCreateWithoutFolderInput, Prisma.PocketItemUncheckedCreateWithoutFolderInput> | Prisma.PocketItemCreateWithoutFolderInput[] | Prisma.PocketItemUncheckedCreateWithoutFolderInput[]
+  connectOrCreate?: Prisma.PocketItemCreateOrConnectWithoutFolderInput | Prisma.PocketItemCreateOrConnectWithoutFolderInput[]
+  upsert?: Prisma.PocketItemUpsertWithWhereUniqueWithoutFolderInput | Prisma.PocketItemUpsertWithWhereUniqueWithoutFolderInput[]
+  createMany?: Prisma.PocketItemCreateManyFolderInputEnvelope
+  set?: Prisma.PocketItemWhereUniqueInput | Prisma.PocketItemWhereUniqueInput[]
+  disconnect?: Prisma.PocketItemWhereUniqueInput | Prisma.PocketItemWhereUniqueInput[]
+  delete?: Prisma.PocketItemWhereUniqueInput | Prisma.PocketItemWhereUniqueInput[]
+  connect?: Prisma.PocketItemWhereUniqueInput | Prisma.PocketItemWhereUniqueInput[]
+  update?: Prisma.PocketItemUpdateWithWhereUniqueWithoutFolderInput | Prisma.PocketItemUpdateWithWhereUniqueWithoutFolderInput[]
+  updateMany?: Prisma.PocketItemUpdateManyWithWhereWithoutFolderInput | Prisma.PocketItemUpdateManyWithWhereWithoutFolderInput[]
+  deleteMany?: Prisma.PocketItemScalarWhereInput | Prisma.PocketItemScalarWhereInput[]
+}
+
+export type PocketItemUncheckedUpdateManyWithoutFolderNestedInput = {
+  create?: Prisma.XOR<Prisma.PocketItemCreateWithoutFolderInput, Prisma.PocketItemUncheckedCreateWithoutFolderInput> | Prisma.PocketItemCreateWithoutFolderInput[] | Prisma.PocketItemUncheckedCreateWithoutFolderInput[]
+  connectOrCreate?: Prisma.PocketItemCreateOrConnectWithoutFolderInput | Prisma.PocketItemCreateOrConnectWithoutFolderInput[]
+  upsert?: Prisma.PocketItemUpsertWithWhereUniqueWithoutFolderInput | Prisma.PocketItemUpsertWithWhereUniqueWithoutFolderInput[]
+  createMany?: Prisma.PocketItemCreateManyFolderInputEnvelope
+  set?: Prisma.PocketItemWhereUniqueInput | Prisma.PocketItemWhereUniqueInput[]
+  disconnect?: Prisma.PocketItemWhereUniqueInput | Prisma.PocketItemWhereUniqueInput[]
+  delete?: Prisma.PocketItemWhereUniqueInput | Prisma.PocketItemWhereUniqueInput[]
+  connect?: Prisma.PocketItemWhereUniqueInput | Prisma.PocketItemWhereUniqueInput[]
+  update?: Prisma.PocketItemUpdateWithWhereUniqueWithoutFolderInput | Prisma.PocketItemUpdateWithWhereUniqueWithoutFolderInput[]
+  updateMany?: Prisma.PocketItemUpdateManyWithWhereWithoutFolderInput | Prisma.PocketItemUpdateManyWithWhereWithoutFolderInput[]
+  deleteMany?: Prisma.PocketItemScalarWhereInput | Prisma.PocketItemScalarWhereInput[]
+}
+
+export type PocketItemCreateNestedOneWithoutPrivateToolInput = {
+  create?: Prisma.XOR<Prisma.PocketItemCreateWithoutPrivateToolInput, Prisma.PocketItemUncheckedCreateWithoutPrivateToolInput>
+  connectOrCreate?: Prisma.PocketItemCreateOrConnectWithoutPrivateToolInput
+  connect?: Prisma.PocketItemWhereUniqueInput
+}
+
+export type PocketItemUncheckedCreateNestedOneWithoutPrivateToolInput = {
+  create?: Prisma.XOR<Prisma.PocketItemCreateWithoutPrivateToolInput, Prisma.PocketItemUncheckedCreateWithoutPrivateToolInput>
+  connectOrCreate?: Prisma.PocketItemCreateOrConnectWithoutPrivateToolInput
+  connect?: Prisma.PocketItemWhereUniqueInput
+}
+
+export type PocketItemUpdateOneWithoutPrivateToolNestedInput = {
+  create?: Prisma.XOR<Prisma.PocketItemCreateWithoutPrivateToolInput, Prisma.PocketItemUncheckedCreateWithoutPrivateToolInput>
+  connectOrCreate?: Prisma.PocketItemCreateOrConnectWithoutPrivateToolInput
+  upsert?: Prisma.PocketItemUpsertWithoutPrivateToolInput
+  disconnect?: Prisma.PocketItemWhereInput | boolean
+  delete?: Prisma.PocketItemWhereInput | boolean
+  connect?: Prisma.PocketItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PocketItemUpdateToOneWithWhereWithoutPrivateToolInput, Prisma.PocketItemUpdateWithoutPrivateToolInput>, Prisma.PocketItemUncheckedUpdateWithoutPrivateToolInput>
+}
+
+export type PocketItemUncheckedUpdateOneWithoutPrivateToolNestedInput = {
+  create?: Prisma.XOR<Prisma.PocketItemCreateWithoutPrivateToolInput, Prisma.PocketItemUncheckedCreateWithoutPrivateToolInput>
+  connectOrCreate?: Prisma.PocketItemCreateOrConnectWithoutPrivateToolInput
+  upsert?: Prisma.PocketItemUpsertWithoutPrivateToolInput
+  disconnect?: Prisma.PocketItemWhereInput | boolean
+  delete?: Prisma.PocketItemWhereInput | boolean
+  connect?: Prisma.PocketItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PocketItemUpdateToOneWithWhereWithoutPrivateToolInput, Prisma.PocketItemUpdateWithoutPrivateToolInput>, Prisma.PocketItemUncheckedUpdateWithoutPrivateToolInput>
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
   increment?: number
   decrement?: number
   multiply?: number
@@ -573,21 +904,43 @@ export type IntFieldUpdateOperationsInput = {
 
 export type PocketItemCreateWithoutUserInput = {
   id?: string
+  usageStatus?: string
+  personalRating?: number | null
+  personalNote?: string
+  customName?: string | null
+  customDescription?: string | null
+  customIcon?: string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: string | null
   savedAt?: Date | string
-  lastUsedAt?: Date | string
+  lastUsedAt?: Date | string | null
+  updatedAt?: Date | string
   useCount?: number
   pinned?: boolean
   purchased?: boolean
   archived?: boolean
   sourceQuestion?: string | null
-  tool: Prisma.ToolCreateNestedOneWithoutPocketItemsInput
+  tool?: Prisma.ToolCreateNestedOneWithoutPocketItemsInput
+  privateTool?: Prisma.PrivateToolCreateNestedOneWithoutItemInput
+  folder?: Prisma.PocketFolderCreateNestedOneWithoutItemsInput
 }
 
 export type PocketItemUncheckedCreateWithoutUserInput = {
   id?: string
-  toolId: string
+  toolId?: string | null
+  privateToolId?: string | null
+  folderId?: string | null
+  usageStatus?: string
+  personalRating?: number | null
+  personalNote?: string
+  customName?: string | null
+  customDescription?: string | null
+  customIcon?: string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: string | null
   savedAt?: Date | string
-  lastUsedAt?: Date | string
+  lastUsedAt?: Date | string | null
+  updatedAt?: Date | string
   useCount?: number
   pinned?: boolean
   purchased?: boolean
@@ -627,9 +980,20 @@ export type PocketItemScalarWhereInput = {
   NOT?: Prisma.PocketItemScalarWhereInput | Prisma.PocketItemScalarWhereInput[]
   id?: Prisma.StringFilter<"PocketItem"> | string
   userId?: Prisma.StringFilter<"PocketItem"> | string
-  toolId?: Prisma.StringFilter<"PocketItem"> | string
+  toolId?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  privateToolId?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  folderId?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  usageStatus?: Prisma.StringFilter<"PocketItem"> | string
+  personalRating?: Prisma.IntNullableFilter<"PocketItem"> | number | null
+  personalNote?: Prisma.StringFilter<"PocketItem"> | string
+  customName?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  customDescription?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  customIcon?: Prisma.StringNullableFilter<"PocketItem"> | string | null
+  originalLogo?: Prisma.JsonNullableFilter<"PocketItem">
+  originalUrl?: Prisma.StringNullableFilter<"PocketItem"> | string | null
   savedAt?: Prisma.DateTimeFilter<"PocketItem"> | Date | string
-  lastUsedAt?: Prisma.DateTimeFilter<"PocketItem"> | Date | string
+  lastUsedAt?: Prisma.DateTimeNullableFilter<"PocketItem"> | Date | string | null
+  updatedAt?: Prisma.DateTimeFilter<"PocketItem"> | Date | string
   useCount?: Prisma.IntFilter<"PocketItem"> | number
   pinned?: Prisma.BoolFilter<"PocketItem"> | boolean
   purchased?: Prisma.BoolFilter<"PocketItem"> | boolean
@@ -639,21 +1003,43 @@ export type PocketItemScalarWhereInput = {
 
 export type PocketItemCreateWithoutToolInput = {
   id?: string
+  usageStatus?: string
+  personalRating?: number | null
+  personalNote?: string
+  customName?: string | null
+  customDescription?: string | null
+  customIcon?: string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: string | null
   savedAt?: Date | string
-  lastUsedAt?: Date | string
+  lastUsedAt?: Date | string | null
+  updatedAt?: Date | string
   useCount?: number
   pinned?: boolean
   purchased?: boolean
   archived?: boolean
   sourceQuestion?: string | null
   user: Prisma.UserCreateNestedOneWithoutPocketItemsInput
+  privateTool?: Prisma.PrivateToolCreateNestedOneWithoutItemInput
+  folder?: Prisma.PocketFolderCreateNestedOneWithoutItemsInput
 }
 
 export type PocketItemUncheckedCreateWithoutToolInput = {
   id?: string
   userId: string
+  privateToolId?: string | null
+  folderId?: string | null
+  usageStatus?: string
+  personalRating?: number | null
+  personalNote?: string
+  customName?: string | null
+  customDescription?: string | null
+  customIcon?: string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: string | null
   savedAt?: Date | string
-  lastUsedAt?: Date | string
+  lastUsedAt?: Date | string | null
+  updatedAt?: Date | string
   useCount?: number
   pinned?: boolean
   purchased?: boolean
@@ -687,11 +1073,199 @@ export type PocketItemUpdateManyWithWhereWithoutToolInput = {
   data: Prisma.XOR<Prisma.PocketItemUpdateManyMutationInput, Prisma.PocketItemUncheckedUpdateManyWithoutToolInput>
 }
 
+export type PocketItemCreateWithoutFolderInput = {
+  id?: string
+  usageStatus?: string
+  personalRating?: number | null
+  personalNote?: string
+  customName?: string | null
+  customDescription?: string | null
+  customIcon?: string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: string | null
+  savedAt?: Date | string
+  lastUsedAt?: Date | string | null
+  updatedAt?: Date | string
+  useCount?: number
+  pinned?: boolean
+  purchased?: boolean
+  archived?: boolean
+  sourceQuestion?: string | null
+  user: Prisma.UserCreateNestedOneWithoutPocketItemsInput
+  tool?: Prisma.ToolCreateNestedOneWithoutPocketItemsInput
+  privateTool?: Prisma.PrivateToolCreateNestedOneWithoutItemInput
+}
+
+export type PocketItemUncheckedCreateWithoutFolderInput = {
+  id?: string
+  toolId?: string | null
+  privateToolId?: string | null
+  usageStatus?: string
+  personalRating?: number | null
+  personalNote?: string
+  customName?: string | null
+  customDescription?: string | null
+  customIcon?: string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: string | null
+  savedAt?: Date | string
+  lastUsedAt?: Date | string | null
+  updatedAt?: Date | string
+  useCount?: number
+  pinned?: boolean
+  purchased?: boolean
+  archived?: boolean
+  sourceQuestion?: string | null
+}
+
+export type PocketItemCreateOrConnectWithoutFolderInput = {
+  where: Prisma.PocketItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.PocketItemCreateWithoutFolderInput, Prisma.PocketItemUncheckedCreateWithoutFolderInput>
+}
+
+export type PocketItemCreateManyFolderInputEnvelope = {
+  data: Prisma.PocketItemCreateManyFolderInput | Prisma.PocketItemCreateManyFolderInput[]
+  skipDuplicates?: boolean
+}
+
+export type PocketItemUpsertWithWhereUniqueWithoutFolderInput = {
+  where: Prisma.PocketItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.PocketItemUpdateWithoutFolderInput, Prisma.PocketItemUncheckedUpdateWithoutFolderInput>
+  create: Prisma.XOR<Prisma.PocketItemCreateWithoutFolderInput, Prisma.PocketItemUncheckedCreateWithoutFolderInput>
+}
+
+export type PocketItemUpdateWithWhereUniqueWithoutFolderInput = {
+  where: Prisma.PocketItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.PocketItemUpdateWithoutFolderInput, Prisma.PocketItemUncheckedUpdateWithoutFolderInput>
+}
+
+export type PocketItemUpdateManyWithWhereWithoutFolderInput = {
+  where: Prisma.PocketItemScalarWhereInput
+  data: Prisma.XOR<Prisma.PocketItemUpdateManyMutationInput, Prisma.PocketItemUncheckedUpdateManyWithoutFolderInput>
+}
+
+export type PocketItemCreateWithoutPrivateToolInput = {
+  id?: string
+  usageStatus?: string
+  personalRating?: number | null
+  personalNote?: string
+  customName?: string | null
+  customDescription?: string | null
+  customIcon?: string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: string | null
+  savedAt?: Date | string
+  lastUsedAt?: Date | string | null
+  updatedAt?: Date | string
+  useCount?: number
+  pinned?: boolean
+  purchased?: boolean
+  archived?: boolean
+  sourceQuestion?: string | null
+  user: Prisma.UserCreateNestedOneWithoutPocketItemsInput
+  tool?: Prisma.ToolCreateNestedOneWithoutPocketItemsInput
+  folder?: Prisma.PocketFolderCreateNestedOneWithoutItemsInput
+}
+
+export type PocketItemUncheckedCreateWithoutPrivateToolInput = {
+  id?: string
+  toolId?: string | null
+  folderId?: string | null
+  usageStatus?: string
+  personalRating?: number | null
+  personalNote?: string
+  customName?: string | null
+  customDescription?: string | null
+  customIcon?: string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: string | null
+  savedAt?: Date | string
+  lastUsedAt?: Date | string | null
+  updatedAt?: Date | string
+  useCount?: number
+  pinned?: boolean
+  purchased?: boolean
+  archived?: boolean
+  sourceQuestion?: string | null
+}
+
+export type PocketItemCreateOrConnectWithoutPrivateToolInput = {
+  where: Prisma.PocketItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.PocketItemCreateWithoutPrivateToolInput, Prisma.PocketItemUncheckedCreateWithoutPrivateToolInput>
+}
+
+export type PocketItemUpsertWithoutPrivateToolInput = {
+  update: Prisma.XOR<Prisma.PocketItemUpdateWithoutPrivateToolInput, Prisma.PocketItemUncheckedUpdateWithoutPrivateToolInput>
+  create: Prisma.XOR<Prisma.PocketItemCreateWithoutPrivateToolInput, Prisma.PocketItemUncheckedCreateWithoutPrivateToolInput>
+  where?: Prisma.PocketItemWhereInput
+}
+
+export type PocketItemUpdateToOneWithWhereWithoutPrivateToolInput = {
+  where?: Prisma.PocketItemWhereInput
+  data: Prisma.XOR<Prisma.PocketItemUpdateWithoutPrivateToolInput, Prisma.PocketItemUncheckedUpdateWithoutPrivateToolInput>
+}
+
+export type PocketItemUpdateWithoutPrivateToolInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  useCount?: Prisma.IntFieldUpdateOperationsInput | number
+  pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sourceQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutPocketItemsNestedInput
+  tool?: Prisma.ToolUpdateOneWithoutPocketItemsNestedInput
+  folder?: Prisma.PocketFolderUpdateOneWithoutItemsNestedInput
+}
+
+export type PocketItemUncheckedUpdateWithoutPrivateToolInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  toolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  useCount?: Prisma.IntFieldUpdateOperationsInput | number
+  pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sourceQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
 export type PocketItemCreateManyUserInput = {
   id?: string
-  toolId: string
+  toolId?: string | null
+  privateToolId?: string | null
+  folderId?: string | null
+  usageStatus?: string
+  personalRating?: number | null
+  personalNote?: string
+  customName?: string | null
+  customDescription?: string | null
+  customIcon?: string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: string | null
   savedAt?: Date | string
-  lastUsedAt?: Date | string
+  lastUsedAt?: Date | string | null
+  updatedAt?: Date | string
   useCount?: number
   pinned?: boolean
   purchased?: boolean
@@ -701,21 +1275,43 @@ export type PocketItemCreateManyUserInput = {
 
 export type PocketItemUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  lastUsedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sourceQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  tool?: Prisma.ToolUpdateOneRequiredWithoutPocketItemsNestedInput
+  tool?: Prisma.ToolUpdateOneWithoutPocketItemsNestedInput
+  privateTool?: Prisma.PrivateToolUpdateOneWithoutItemNestedInput
+  folder?: Prisma.PocketFolderUpdateOneWithoutItemsNestedInput
 }
 
 export type PocketItemUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  toolId?: Prisma.StringFieldUpdateOperationsInput | string
+  toolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  privateToolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  lastUsedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -725,9 +1321,20 @@ export type PocketItemUncheckedUpdateWithoutUserInput = {
 
 export type PocketItemUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  toolId?: Prisma.StringFieldUpdateOperationsInput | string
+  toolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  privateToolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  lastUsedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -738,8 +1345,19 @@ export type PocketItemUncheckedUpdateManyWithoutUserInput = {
 export type PocketItemCreateManyToolInput = {
   id?: string
   userId: string
+  privateToolId?: string | null
+  folderId?: string | null
+  usageStatus?: string
+  personalRating?: number | null
+  personalNote?: string
+  customName?: string | null
+  customDescription?: string | null
+  customIcon?: string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: string | null
   savedAt?: Date | string
-  lastUsedAt?: Date | string
+  lastUsedAt?: Date | string | null
+  updatedAt?: Date | string
   useCount?: number
   pinned?: boolean
   purchased?: boolean
@@ -749,21 +1367,43 @@ export type PocketItemCreateManyToolInput = {
 
 export type PocketItemUpdateWithoutToolInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  lastUsedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sourceQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutPocketItemsNestedInput
+  privateTool?: Prisma.PrivateToolUpdateOneWithoutItemNestedInput
+  folder?: Prisma.PocketFolderUpdateOneWithoutItemsNestedInput
 }
 
 export type PocketItemUncheckedUpdateWithoutToolInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  privateToolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  lastUsedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -774,8 +1414,108 @@ export type PocketItemUncheckedUpdateWithoutToolInput = {
 export type PocketItemUncheckedUpdateManyWithoutToolInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  privateToolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  lastUsedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  useCount?: Prisma.IntFieldUpdateOperationsInput | number
+  pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sourceQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type PocketItemCreateManyFolderInput = {
+  id?: string
+  toolId?: string | null
+  privateToolId?: string | null
+  usageStatus?: string
+  personalRating?: number | null
+  personalNote?: string
+  customName?: string | null
+  customDescription?: string | null
+  customIcon?: string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: string | null
+  savedAt?: Date | string
+  lastUsedAt?: Date | string | null
+  updatedAt?: Date | string
+  useCount?: number
+  pinned?: boolean
+  purchased?: boolean
+  archived?: boolean
+  sourceQuestion?: string | null
+}
+
+export type PocketItemUpdateWithoutFolderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  useCount?: Prisma.IntFieldUpdateOperationsInput | number
+  pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sourceQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutPocketItemsNestedInput
+  tool?: Prisma.ToolUpdateOneWithoutPocketItemsNestedInput
+  privateTool?: Prisma.PrivateToolUpdateOneWithoutItemNestedInput
+}
+
+export type PocketItemUncheckedUpdateWithoutFolderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  toolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  privateToolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  useCount?: Prisma.IntFieldUpdateOperationsInput | number
+  pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sourceQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type PocketItemUncheckedUpdateManyWithoutFolderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  toolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  privateToolId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  personalRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  personalNote?: Prisma.StringFieldUpdateOperationsInput | string
+  customName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalLogo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  originalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  savedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   useCount?: Prisma.IntFieldUpdateOperationsInput | number
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   purchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -789,53 +1529,103 @@ export type PocketItemSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   id?: boolean
   userId?: boolean
   toolId?: boolean
+  privateToolId?: boolean
+  folderId?: boolean
+  usageStatus?: boolean
+  personalRating?: boolean
+  personalNote?: boolean
+  customName?: boolean
+  customDescription?: boolean
+  customIcon?: boolean
+  originalLogo?: boolean
+  originalUrl?: boolean
   savedAt?: boolean
   lastUsedAt?: boolean
+  updatedAt?: boolean
   useCount?: boolean
   pinned?: boolean
   purchased?: boolean
   archived?: boolean
   sourceQuestion?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  tool?: boolean | Prisma.ToolDefaultArgs<ExtArgs>
+  tool?: boolean | Prisma.PocketItem$toolArgs<ExtArgs>
+  privateTool?: boolean | Prisma.PocketItem$privateToolArgs<ExtArgs>
+  folder?: boolean | Prisma.PocketItem$folderArgs<ExtArgs>
 }, ExtArgs["result"]["pocketItem"]>
 
 export type PocketItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
   toolId?: boolean
+  privateToolId?: boolean
+  folderId?: boolean
+  usageStatus?: boolean
+  personalRating?: boolean
+  personalNote?: boolean
+  customName?: boolean
+  customDescription?: boolean
+  customIcon?: boolean
+  originalLogo?: boolean
+  originalUrl?: boolean
   savedAt?: boolean
   lastUsedAt?: boolean
+  updatedAt?: boolean
   useCount?: boolean
   pinned?: boolean
   purchased?: boolean
   archived?: boolean
   sourceQuestion?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  tool?: boolean | Prisma.ToolDefaultArgs<ExtArgs>
+  tool?: boolean | Prisma.PocketItem$toolArgs<ExtArgs>
+  privateTool?: boolean | Prisma.PocketItem$privateToolArgs<ExtArgs>
+  folder?: boolean | Prisma.PocketItem$folderArgs<ExtArgs>
 }, ExtArgs["result"]["pocketItem"]>
 
 export type PocketItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
   toolId?: boolean
+  privateToolId?: boolean
+  folderId?: boolean
+  usageStatus?: boolean
+  personalRating?: boolean
+  personalNote?: boolean
+  customName?: boolean
+  customDescription?: boolean
+  customIcon?: boolean
+  originalLogo?: boolean
+  originalUrl?: boolean
   savedAt?: boolean
   lastUsedAt?: boolean
+  updatedAt?: boolean
   useCount?: boolean
   pinned?: boolean
   purchased?: boolean
   archived?: boolean
   sourceQuestion?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  tool?: boolean | Prisma.ToolDefaultArgs<ExtArgs>
+  tool?: boolean | Prisma.PocketItem$toolArgs<ExtArgs>
+  privateTool?: boolean | Prisma.PocketItem$privateToolArgs<ExtArgs>
+  folder?: boolean | Prisma.PocketItem$folderArgs<ExtArgs>
 }, ExtArgs["result"]["pocketItem"]>
 
 export type PocketItemSelectScalar = {
   id?: boolean
   userId?: boolean
   toolId?: boolean
+  privateToolId?: boolean
+  folderId?: boolean
+  usageStatus?: boolean
+  personalRating?: boolean
+  personalNote?: boolean
+  customName?: boolean
+  customDescription?: boolean
+  customIcon?: boolean
+  originalLogo?: boolean
+  originalUrl?: boolean
   savedAt?: boolean
   lastUsedAt?: boolean
+  updatedAt?: boolean
   useCount?: boolean
   pinned?: boolean
   purchased?: boolean
@@ -843,32 +1633,51 @@ export type PocketItemSelectScalar = {
   sourceQuestion?: boolean
 }
 
-export type PocketItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "toolId" | "savedAt" | "lastUsedAt" | "useCount" | "pinned" | "purchased" | "archived" | "sourceQuestion", ExtArgs["result"]["pocketItem"]>
+export type PocketItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "toolId" | "privateToolId" | "folderId" | "usageStatus" | "personalRating" | "personalNote" | "customName" | "customDescription" | "customIcon" | "originalLogo" | "originalUrl" | "savedAt" | "lastUsedAt" | "updatedAt" | "useCount" | "pinned" | "purchased" | "archived" | "sourceQuestion", ExtArgs["result"]["pocketItem"]>
 export type PocketItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  tool?: boolean | Prisma.ToolDefaultArgs<ExtArgs>
+  tool?: boolean | Prisma.PocketItem$toolArgs<ExtArgs>
+  privateTool?: boolean | Prisma.PocketItem$privateToolArgs<ExtArgs>
+  folder?: boolean | Prisma.PocketItem$folderArgs<ExtArgs>
 }
 export type PocketItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  tool?: boolean | Prisma.ToolDefaultArgs<ExtArgs>
+  tool?: boolean | Prisma.PocketItem$toolArgs<ExtArgs>
+  privateTool?: boolean | Prisma.PocketItem$privateToolArgs<ExtArgs>
+  folder?: boolean | Prisma.PocketItem$folderArgs<ExtArgs>
 }
 export type PocketItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  tool?: boolean | Prisma.ToolDefaultArgs<ExtArgs>
+  tool?: boolean | Prisma.PocketItem$toolArgs<ExtArgs>
+  privateTool?: boolean | Prisma.PocketItem$privateToolArgs<ExtArgs>
+  folder?: boolean | Prisma.PocketItem$folderArgs<ExtArgs>
 }
 
 export type $PocketItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PocketItem"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
-    tool: Prisma.$ToolPayload<ExtArgs>
+    tool: Prisma.$ToolPayload<ExtArgs> | null
+    privateTool: Prisma.$PrivateToolPayload<ExtArgs> | null
+    folder: Prisma.$PocketFolderPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
-    toolId: string
+    toolId: string | null
+    privateToolId: string | null
+    folderId: string | null
+    usageStatus: string
+    personalRating: number | null
+    personalNote: string
+    customName: string | null
+    customDescription: string | null
+    customIcon: string | null
+    originalLogo: runtime.JsonValue | null
+    originalUrl: string | null
     savedAt: Date
-    lastUsedAt: Date
+    lastUsedAt: Date | null
+    updatedAt: Date
     useCount: number
     pinned: boolean
     purchased: boolean
@@ -1269,7 +2078,9 @@ readonly fields: PocketItemFieldRefs;
 export interface Prisma__PocketItemClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  tool<T extends Prisma.ToolDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ToolDefaultArgs<ExtArgs>>): Prisma.Prisma__ToolClient<runtime.Types.Result.GetResult<Prisma.$ToolPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  tool<T extends Prisma.PocketItem$toolArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PocketItem$toolArgs<ExtArgs>>): Prisma.Prisma__ToolClient<runtime.Types.Result.GetResult<Prisma.$ToolPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  privateTool<T extends Prisma.PocketItem$privateToolArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PocketItem$privateToolArgs<ExtArgs>>): Prisma.Prisma__PrivateToolClient<runtime.Types.Result.GetResult<Prisma.$PrivateToolPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  folder<T extends Prisma.PocketItem$folderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PocketItem$folderArgs<ExtArgs>>): Prisma.Prisma__PocketFolderClient<runtime.Types.Result.GetResult<Prisma.$PocketFolderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1302,8 +2113,19 @@ export interface PocketItemFieldRefs {
   readonly id: Prisma.FieldRef<"PocketItem", 'String'>
   readonly userId: Prisma.FieldRef<"PocketItem", 'String'>
   readonly toolId: Prisma.FieldRef<"PocketItem", 'String'>
+  readonly privateToolId: Prisma.FieldRef<"PocketItem", 'String'>
+  readonly folderId: Prisma.FieldRef<"PocketItem", 'String'>
+  readonly usageStatus: Prisma.FieldRef<"PocketItem", 'String'>
+  readonly personalRating: Prisma.FieldRef<"PocketItem", 'Int'>
+  readonly personalNote: Prisma.FieldRef<"PocketItem", 'String'>
+  readonly customName: Prisma.FieldRef<"PocketItem", 'String'>
+  readonly customDescription: Prisma.FieldRef<"PocketItem", 'String'>
+  readonly customIcon: Prisma.FieldRef<"PocketItem", 'String'>
+  readonly originalLogo: Prisma.FieldRef<"PocketItem", 'Json'>
+  readonly originalUrl: Prisma.FieldRef<"PocketItem", 'String'>
   readonly savedAt: Prisma.FieldRef<"PocketItem", 'DateTime'>
   readonly lastUsedAt: Prisma.FieldRef<"PocketItem", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"PocketItem", 'DateTime'>
   readonly useCount: Prisma.FieldRef<"PocketItem", 'Int'>
   readonly pinned: Prisma.FieldRef<"PocketItem", 'Boolean'>
   readonly purchased: Prisma.FieldRef<"PocketItem", 'Boolean'>
@@ -1707,6 +2529,63 @@ export type PocketItemDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many PocketItems to delete.
    */
   limit?: number
+}
+
+/**
+ * PocketItem.tool
+ */
+export type PocketItem$toolArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Tool
+   */
+  select?: Prisma.ToolSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Tool
+   */
+  omit?: Prisma.ToolOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ToolInclude<ExtArgs> | null
+  where?: Prisma.ToolWhereInput
+}
+
+/**
+ * PocketItem.privateTool
+ */
+export type PocketItem$privateToolArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PrivateTool
+   */
+  select?: Prisma.PrivateToolSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PrivateTool
+   */
+  omit?: Prisma.PrivateToolOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PrivateToolInclude<ExtArgs> | null
+  where?: Prisma.PrivateToolWhereInput
+}
+
+/**
+ * PocketItem.folder
+ */
+export type PocketItem$folderArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PocketFolder
+   */
+  select?: Prisma.PocketFolderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PocketFolder
+   */
+  omit?: Prisma.PocketFolderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PocketFolderInclude<ExtArgs> | null
+  where?: Prisma.PocketFolderWhereInput
 }
 
 /**

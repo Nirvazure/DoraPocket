@@ -41,3 +41,23 @@ test('submission delegates the normalized URL without writing to the catalog sep
   assert.equal(submissionInput?.name, 'Example')
   assert.deepEqual(await response.json(), [{ id: 'submission-1', status: 'listed' }])
 })
+
+test('submission validates the public taxonomy before passing it to the repository', async () => {
+  const submit = (category: string) =>
+    POST(
+      new Request('https://example.com/api/tools/submit', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: 'Demo',
+          description: 'Example',
+          url: 'https://example.com/',
+          category,
+          resourceType: 'skill',
+        }),
+      }),
+    )
+  assert.equal((await submit('invalid')).status, 400)
+  assert.equal((await submit('development')).status, 200)
+  assert.equal(submissionInput?.category, 'development')
+  assert.equal(submissionInput?.resourceType, 'skill')
+})

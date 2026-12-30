@@ -1,5 +1,6 @@
 import type { AgentUiPayload } from '@/shared/market/market-types'
-import type { ToolCategory, ToolItem } from '@/shared/market/tool-registry'
+import { TOOL_CATEGORY_LABELS as CATEGORY_LABELS } from './tool-labels'
+import type { ToolItem } from '@/shared/market/tool-registry'
 
 export type RandomDoorRecommendation = {
   tool: ToolItem
@@ -14,18 +15,6 @@ export type RandomDoorAnalysisPayload = {
   uiPayload: AgentUiPayload
 }
 
-const CATEGORY_LABELS: Record<ToolCategory, string> = {
-  ai_assistant: 'AI 助手',
-  search: '搜索',
-  developer: '开发',
-  design: '设计',
-  productivity: '效率',
-  media: '内容',
-  learning: '学习',
-  writing: '写作',
-  other: '其他',
-}
-
 const REASON_TEMPLATES = [
   (tool: ToolItem) => `这扇门把你带到 ${tool.name}，适合先从一个直接可用的工具开始。`,
   (tool: ToolItem) => `它在「${CATEGORY_LABELS[tool.category]}」方向很顺手，先试它通常不会太绕。`,
@@ -35,8 +24,12 @@ const REASON_TEMPLATES = [
       : `它是一个比较稳的 Tool Hub 选择，适合当作今天的起点。`,
 ]
 
-export function isRandomDoorEligible(tool: Pick<ToolItem, 'status' | 'url'>) {
-  return tool.status === 'active' && /^https?:\/\//i.test(tool.url.trim())
+export function isRandomDoorEligible(tool: Pick<ToolItem, 'status' | 'url' | 'placement'>) {
+  return (
+    tool.status === 'active' &&
+    tool.placement !== 'inspiration_only' &&
+    /^https?:\/\//i.test(tool.url.trim())
+  )
 }
 
 export function buildRandomDoorReason(tool: ToolItem): string {

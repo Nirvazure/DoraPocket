@@ -264,6 +264,8 @@ export type UserWhereInput = {
   recommendationSessions?: Prisma.RecommendationSessionListRelationFilter
   recommendationEvaluations?: Prisma.RecommendationEvaluationListRelationFilter
   createdTools?: Prisma.ToolListRelationFilter
+  privateTools?: Prisma.PrivateToolListRelationFilter
+  pocketFolders?: Prisma.PocketFolderListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -291,6 +293,8 @@ export type UserOrderByWithRelationInput = {
   recommendationSessions?: Prisma.RecommendationSessionOrderByRelationAggregateInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationOrderByRelationAggregateInput
   createdTools?: Prisma.ToolOrderByRelationAggregateInput
+  privateTools?: Prisma.PrivateToolOrderByRelationAggregateInput
+  pocketFolders?: Prisma.PocketFolderOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -321,6 +325,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   recommendationSessions?: Prisma.RecommendationSessionListRelationFilter
   recommendationEvaluations?: Prisma.RecommendationEvaluationListRelationFilter
   createdTools?: Prisma.ToolListRelationFilter
+  privateTools?: Prisma.PrivateToolListRelationFilter
+  pocketFolders?: Prisma.PocketFolderListRelationFilter
 }, "id" | "supabaseUserId">
 
 export type UserOrderByWithAggregationInput = {
@@ -388,6 +394,8 @@ export type UserCreateInput = {
   recommendationSessions?: Prisma.RecommendationSessionCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -415,6 +423,8 @@ export type UserUncheckedCreateInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolUncheckedCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolUncheckedCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -442,6 +452,8 @@ export type UserUpdateInput = {
   recommendationSessions?: Prisma.RecommendationSessionUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -469,6 +481,8 @@ export type UserUncheckedUpdateInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUncheckedUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUncheckedUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -629,6 +643,34 @@ export type UserUpdateOneWithoutCreatedToolsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedToolsInput, Prisma.UserUpdateWithoutCreatedToolsInput>, Prisma.UserUncheckedUpdateWithoutCreatedToolsInput>
 }
 
+export type UserCreateNestedOneWithoutPocketFoldersInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPocketFoldersInput, Prisma.UserUncheckedCreateWithoutPocketFoldersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPocketFoldersInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPocketFoldersNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPocketFoldersInput, Prisma.UserUncheckedCreateWithoutPocketFoldersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPocketFoldersInput
+  upsert?: Prisma.UserUpsertWithoutPocketFoldersInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPocketFoldersInput, Prisma.UserUpdateWithoutPocketFoldersInput>, Prisma.UserUncheckedUpdateWithoutPocketFoldersInput>
+}
+
+export type UserCreateNestedOneWithoutPrivateToolsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPrivateToolsInput, Prisma.UserUncheckedCreateWithoutPrivateToolsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPrivateToolsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPrivateToolsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPrivateToolsInput, Prisma.UserUncheckedCreateWithoutPrivateToolsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPrivateToolsInput
+  upsert?: Prisma.UserUpsertWithoutPrivateToolsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPrivateToolsInput, Prisma.UserUpdateWithoutPrivateToolsInput>, Prisma.UserUncheckedUpdateWithoutPrivateToolsInput>
+}
+
 export type UserCreateNestedOneWithoutPocketItemsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutPocketItemsInput, Prisma.UserUncheckedCreateWithoutPocketItemsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutPocketItemsInput
@@ -765,6 +807,8 @@ export type UserCreateWithoutSettingsInput = {
   recommendationSessions?: Prisma.RecommendationSessionCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSettingsInput = {
@@ -791,6 +835,8 @@ export type UserUncheckedCreateWithoutSettingsInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolUncheckedCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolUncheckedCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSettingsInput = {
@@ -833,6 +879,8 @@ export type UserUpdateWithoutSettingsInput = {
   recommendationSessions?: Prisma.RecommendationSessionUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSettingsInput = {
@@ -859,6 +907,8 @@ export type UserUncheckedUpdateWithoutSettingsInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUncheckedUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUncheckedUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedToolsInput = {
@@ -885,6 +935,8 @@ export type UserCreateWithoutCreatedToolsInput = {
   preferenceOverride?: Prisma.PreferenceProfileOverrideCreateNestedOneWithoutUserInput
   recommendationSessions?: Prisma.RecommendationSessionCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationCreateNestedManyWithoutUserInput
+  privateTools?: Prisma.PrivateToolCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedToolsInput = {
@@ -911,6 +963,8 @@ export type UserUncheckedCreateWithoutCreatedToolsInput = {
   preferenceOverride?: Prisma.PreferenceProfileOverrideUncheckedCreateNestedOneWithoutUserInput
   recommendationSessions?: Prisma.RecommendationSessionUncheckedCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedCreateNestedManyWithoutUserInput
+  privateTools?: Prisma.PrivateToolUncheckedCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedToolsInput = {
@@ -953,6 +1007,8 @@ export type UserUpdateWithoutCreatedToolsInput = {
   preferenceOverride?: Prisma.PreferenceProfileOverrideUpdateOneWithoutUserNestedInput
   recommendationSessions?: Prisma.RecommendationSessionUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUpdateManyWithoutUserNestedInput
+  privateTools?: Prisma.PrivateToolUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedToolsInput = {
@@ -979,6 +1035,264 @@ export type UserUncheckedUpdateWithoutCreatedToolsInput = {
   preferenceOverride?: Prisma.PreferenceProfileOverrideUncheckedUpdateOneWithoutUserNestedInput
   recommendationSessions?: Prisma.RecommendationSessionUncheckedUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedUpdateManyWithoutUserNestedInput
+  privateTools?: Prisma.PrivateToolUncheckedUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutPocketFoldersInput = {
+  id?: string
+  supabaseUserId: string
+  email?: string | null
+  nickname: string
+  avatarSrc?: string | null
+  bio?: string | null
+  website?: string | null
+  company?: string | null
+  authCreatedAt?: Date | string | null
+  lastSignInAt?: Date | string | null
+  authRole?: string | null
+  authProvider?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  pocketItems?: Prisma.PocketItemCreateNestedManyWithoutUserInput
+  marketFeedback?: Prisma.MarketFeedbackCreateNestedManyWithoutUserInput
+  marketSubmissions?: Prisma.MarketSubmissionCreateNestedManyWithoutUserInput
+  toolActivities?: Prisma.ToolActivityCreateNestedManyWithoutUserInput
+  chatHistory?: Prisma.ChatHistoryEntryCreateNestedManyWithoutUserInput
+  preferenceOverride?: Prisma.PreferenceProfileOverrideCreateNestedOneWithoutUserInput
+  recommendationSessions?: Prisma.RecommendationSessionCreateNestedManyWithoutUserInput
+  recommendationEvaluations?: Prisma.RecommendationEvaluationCreateNestedManyWithoutUserInput
+  createdTools?: Prisma.ToolCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutPocketFoldersInput = {
+  id?: string
+  supabaseUserId: string
+  email?: string | null
+  nickname: string
+  avatarSrc?: string | null
+  bio?: string | null
+  website?: string | null
+  company?: string | null
+  authCreatedAt?: Date | string | null
+  lastSignInAt?: Date | string | null
+  authRole?: string | null
+  authProvider?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  pocketItems?: Prisma.PocketItemUncheckedCreateNestedManyWithoutUserInput
+  marketFeedback?: Prisma.MarketFeedbackUncheckedCreateNestedManyWithoutUserInput
+  marketSubmissions?: Prisma.MarketSubmissionUncheckedCreateNestedManyWithoutUserInput
+  toolActivities?: Prisma.ToolActivityUncheckedCreateNestedManyWithoutUserInput
+  chatHistory?: Prisma.ChatHistoryEntryUncheckedCreateNestedManyWithoutUserInput
+  preferenceOverride?: Prisma.PreferenceProfileOverrideUncheckedCreateNestedOneWithoutUserInput
+  recommendationSessions?: Prisma.RecommendationSessionUncheckedCreateNestedManyWithoutUserInput
+  recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedCreateNestedManyWithoutUserInput
+  createdTools?: Prisma.ToolUncheckedCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutPocketFoldersInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPocketFoldersInput, Prisma.UserUncheckedCreateWithoutPocketFoldersInput>
+}
+
+export type UserUpsertWithoutPocketFoldersInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPocketFoldersInput, Prisma.UserUncheckedUpdateWithoutPocketFoldersInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPocketFoldersInput, Prisma.UserUncheckedCreateWithoutPocketFoldersInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPocketFoldersInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPocketFoldersInput, Prisma.UserUncheckedUpdateWithoutPocketFoldersInput>
+}
+
+export type UserUpdateWithoutPocketFoldersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  supabaseUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarSrc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  company?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSignInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  pocketItems?: Prisma.PocketItemUpdateManyWithoutUserNestedInput
+  marketFeedback?: Prisma.MarketFeedbackUpdateManyWithoutUserNestedInput
+  marketSubmissions?: Prisma.MarketSubmissionUpdateManyWithoutUserNestedInput
+  toolActivities?: Prisma.ToolActivityUpdateManyWithoutUserNestedInput
+  chatHistory?: Prisma.ChatHistoryEntryUpdateManyWithoutUserNestedInput
+  preferenceOverride?: Prisma.PreferenceProfileOverrideUpdateOneWithoutUserNestedInput
+  recommendationSessions?: Prisma.RecommendationSessionUpdateManyWithoutUserNestedInput
+  recommendationEvaluations?: Prisma.RecommendationEvaluationUpdateManyWithoutUserNestedInput
+  createdTools?: Prisma.ToolUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPocketFoldersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  supabaseUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarSrc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  company?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSignInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  pocketItems?: Prisma.PocketItemUncheckedUpdateManyWithoutUserNestedInput
+  marketFeedback?: Prisma.MarketFeedbackUncheckedUpdateManyWithoutUserNestedInput
+  marketSubmissions?: Prisma.MarketSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  toolActivities?: Prisma.ToolActivityUncheckedUpdateManyWithoutUserNestedInput
+  chatHistory?: Prisma.ChatHistoryEntryUncheckedUpdateManyWithoutUserNestedInput
+  preferenceOverride?: Prisma.PreferenceProfileOverrideUncheckedUpdateOneWithoutUserNestedInput
+  recommendationSessions?: Prisma.RecommendationSessionUncheckedUpdateManyWithoutUserNestedInput
+  recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedUpdateManyWithoutUserNestedInput
+  createdTools?: Prisma.ToolUncheckedUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutPrivateToolsInput = {
+  id?: string
+  supabaseUserId: string
+  email?: string | null
+  nickname: string
+  avatarSrc?: string | null
+  bio?: string | null
+  website?: string | null
+  company?: string | null
+  authCreatedAt?: Date | string | null
+  lastSignInAt?: Date | string | null
+  authRole?: string | null
+  authProvider?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  pocketItems?: Prisma.PocketItemCreateNestedManyWithoutUserInput
+  marketFeedback?: Prisma.MarketFeedbackCreateNestedManyWithoutUserInput
+  marketSubmissions?: Prisma.MarketSubmissionCreateNestedManyWithoutUserInput
+  toolActivities?: Prisma.ToolActivityCreateNestedManyWithoutUserInput
+  chatHistory?: Prisma.ChatHistoryEntryCreateNestedManyWithoutUserInput
+  preferenceOverride?: Prisma.PreferenceProfileOverrideCreateNestedOneWithoutUserInput
+  recommendationSessions?: Prisma.RecommendationSessionCreateNestedManyWithoutUserInput
+  recommendationEvaluations?: Prisma.RecommendationEvaluationCreateNestedManyWithoutUserInput
+  createdTools?: Prisma.ToolCreateNestedManyWithoutCreatedByInput
+  pocketFolders?: Prisma.PocketFolderCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutPrivateToolsInput = {
+  id?: string
+  supabaseUserId: string
+  email?: string | null
+  nickname: string
+  avatarSrc?: string | null
+  bio?: string | null
+  website?: string | null
+  company?: string | null
+  authCreatedAt?: Date | string | null
+  lastSignInAt?: Date | string | null
+  authRole?: string | null
+  authProvider?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  pocketItems?: Prisma.PocketItemUncheckedCreateNestedManyWithoutUserInput
+  marketFeedback?: Prisma.MarketFeedbackUncheckedCreateNestedManyWithoutUserInput
+  marketSubmissions?: Prisma.MarketSubmissionUncheckedCreateNestedManyWithoutUserInput
+  toolActivities?: Prisma.ToolActivityUncheckedCreateNestedManyWithoutUserInput
+  chatHistory?: Prisma.ChatHistoryEntryUncheckedCreateNestedManyWithoutUserInput
+  preferenceOverride?: Prisma.PreferenceProfileOverrideUncheckedCreateNestedOneWithoutUserInput
+  recommendationSessions?: Prisma.RecommendationSessionUncheckedCreateNestedManyWithoutUserInput
+  recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedCreateNestedManyWithoutUserInput
+  createdTools?: Prisma.ToolUncheckedCreateNestedManyWithoutCreatedByInput
+  pocketFolders?: Prisma.PocketFolderUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutPrivateToolsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPrivateToolsInput, Prisma.UserUncheckedCreateWithoutPrivateToolsInput>
+}
+
+export type UserUpsertWithoutPrivateToolsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPrivateToolsInput, Prisma.UserUncheckedUpdateWithoutPrivateToolsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPrivateToolsInput, Prisma.UserUncheckedCreateWithoutPrivateToolsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPrivateToolsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPrivateToolsInput, Prisma.UserUncheckedUpdateWithoutPrivateToolsInput>
+}
+
+export type UserUpdateWithoutPrivateToolsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  supabaseUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarSrc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  company?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSignInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  pocketItems?: Prisma.PocketItemUpdateManyWithoutUserNestedInput
+  marketFeedback?: Prisma.MarketFeedbackUpdateManyWithoutUserNestedInput
+  marketSubmissions?: Prisma.MarketSubmissionUpdateManyWithoutUserNestedInput
+  toolActivities?: Prisma.ToolActivityUpdateManyWithoutUserNestedInput
+  chatHistory?: Prisma.ChatHistoryEntryUpdateManyWithoutUserNestedInput
+  preferenceOverride?: Prisma.PreferenceProfileOverrideUpdateOneWithoutUserNestedInput
+  recommendationSessions?: Prisma.RecommendationSessionUpdateManyWithoutUserNestedInput
+  recommendationEvaluations?: Prisma.RecommendationEvaluationUpdateManyWithoutUserNestedInput
+  createdTools?: Prisma.ToolUpdateManyWithoutCreatedByNestedInput
+  pocketFolders?: Prisma.PocketFolderUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPrivateToolsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  supabaseUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nickname?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarSrc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  company?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSignInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  authRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  pocketItems?: Prisma.PocketItemUncheckedUpdateManyWithoutUserNestedInput
+  marketFeedback?: Prisma.MarketFeedbackUncheckedUpdateManyWithoutUserNestedInput
+  marketSubmissions?: Prisma.MarketSubmissionUncheckedUpdateManyWithoutUserNestedInput
+  toolActivities?: Prisma.ToolActivityUncheckedUpdateManyWithoutUserNestedInput
+  chatHistory?: Prisma.ChatHistoryEntryUncheckedUpdateManyWithoutUserNestedInput
+  preferenceOverride?: Prisma.PreferenceProfileOverrideUncheckedUpdateOneWithoutUserNestedInput
+  recommendationSessions?: Prisma.RecommendationSessionUncheckedUpdateManyWithoutUserNestedInput
+  recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedUpdateManyWithoutUserNestedInput
+  createdTools?: Prisma.ToolUncheckedUpdateManyWithoutCreatedByNestedInput
+  pocketFolders?: Prisma.PocketFolderUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPocketItemsInput = {
@@ -1005,6 +1319,8 @@ export type UserCreateWithoutPocketItemsInput = {
   recommendationSessions?: Prisma.RecommendationSessionCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPocketItemsInput = {
@@ -1031,6 +1347,8 @@ export type UserUncheckedCreateWithoutPocketItemsInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolUncheckedCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolUncheckedCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPocketItemsInput = {
@@ -1073,6 +1391,8 @@ export type UserUpdateWithoutPocketItemsInput = {
   recommendationSessions?: Prisma.RecommendationSessionUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPocketItemsInput = {
@@ -1099,6 +1419,8 @@ export type UserUncheckedUpdateWithoutPocketItemsInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUncheckedUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUncheckedUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMarketFeedbackInput = {
@@ -1125,6 +1447,8 @@ export type UserCreateWithoutMarketFeedbackInput = {
   recommendationSessions?: Prisma.RecommendationSessionCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMarketFeedbackInput = {
@@ -1151,6 +1475,8 @@ export type UserUncheckedCreateWithoutMarketFeedbackInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolUncheckedCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolUncheckedCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMarketFeedbackInput = {
@@ -1193,6 +1519,8 @@ export type UserUpdateWithoutMarketFeedbackInput = {
   recommendationSessions?: Prisma.RecommendationSessionUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMarketFeedbackInput = {
@@ -1219,6 +1547,8 @@ export type UserUncheckedUpdateWithoutMarketFeedbackInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUncheckedUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUncheckedUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMarketSubmissionsInput = {
@@ -1245,6 +1575,8 @@ export type UserCreateWithoutMarketSubmissionsInput = {
   recommendationSessions?: Prisma.RecommendationSessionCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMarketSubmissionsInput = {
@@ -1271,6 +1603,8 @@ export type UserUncheckedCreateWithoutMarketSubmissionsInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolUncheckedCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolUncheckedCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMarketSubmissionsInput = {
@@ -1313,6 +1647,8 @@ export type UserUpdateWithoutMarketSubmissionsInput = {
   recommendationSessions?: Prisma.RecommendationSessionUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMarketSubmissionsInput = {
@@ -1339,6 +1675,8 @@ export type UserUncheckedUpdateWithoutMarketSubmissionsInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUncheckedUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUncheckedUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutToolActivitiesInput = {
@@ -1365,6 +1703,8 @@ export type UserCreateWithoutToolActivitiesInput = {
   recommendationSessions?: Prisma.RecommendationSessionCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutToolActivitiesInput = {
@@ -1391,6 +1731,8 @@ export type UserUncheckedCreateWithoutToolActivitiesInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolUncheckedCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolUncheckedCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutToolActivitiesInput = {
@@ -1433,6 +1775,8 @@ export type UserUpdateWithoutToolActivitiesInput = {
   recommendationSessions?: Prisma.RecommendationSessionUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutToolActivitiesInput = {
@@ -1459,6 +1803,8 @@ export type UserUncheckedUpdateWithoutToolActivitiesInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUncheckedUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUncheckedUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutChatHistoryInput = {
@@ -1485,6 +1831,8 @@ export type UserCreateWithoutChatHistoryInput = {
   recommendationSessions?: Prisma.RecommendationSessionCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChatHistoryInput = {
@@ -1511,6 +1859,8 @@ export type UserUncheckedCreateWithoutChatHistoryInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolUncheckedCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolUncheckedCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChatHistoryInput = {
@@ -1553,6 +1903,8 @@ export type UserUpdateWithoutChatHistoryInput = {
   recommendationSessions?: Prisma.RecommendationSessionUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatHistoryInput = {
@@ -1579,6 +1931,8 @@ export type UserUncheckedUpdateWithoutChatHistoryInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUncheckedUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUncheckedUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPreferenceOverrideInput = {
@@ -1605,6 +1959,8 @@ export type UserCreateWithoutPreferenceOverrideInput = {
   recommendationSessions?: Prisma.RecommendationSessionCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPreferenceOverrideInput = {
@@ -1631,6 +1987,8 @@ export type UserUncheckedCreateWithoutPreferenceOverrideInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedCreateNestedManyWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolUncheckedCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolUncheckedCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPreferenceOverrideInput = {
@@ -1673,6 +2031,8 @@ export type UserUpdateWithoutPreferenceOverrideInput = {
   recommendationSessions?: Prisma.RecommendationSessionUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPreferenceOverrideInput = {
@@ -1699,6 +2059,8 @@ export type UserUncheckedUpdateWithoutPreferenceOverrideInput = {
   recommendationSessions?: Prisma.RecommendationSessionUncheckedUpdateManyWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUncheckedUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUncheckedUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRecommendationSessionsInput = {
@@ -1725,6 +2087,8 @@ export type UserCreateWithoutRecommendationSessionsInput = {
   preferenceOverride?: Prisma.PreferenceProfileOverrideCreateNestedOneWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRecommendationSessionsInput = {
@@ -1751,6 +2115,8 @@ export type UserUncheckedCreateWithoutRecommendationSessionsInput = {
   preferenceOverride?: Prisma.PreferenceProfileOverrideUncheckedCreateNestedOneWithoutUserInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolUncheckedCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolUncheckedCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRecommendationSessionsInput = {
@@ -1793,6 +2159,8 @@ export type UserUpdateWithoutRecommendationSessionsInput = {
   preferenceOverride?: Prisma.PreferenceProfileOverrideUpdateOneWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRecommendationSessionsInput = {
@@ -1819,6 +2187,8 @@ export type UserUncheckedUpdateWithoutRecommendationSessionsInput = {
   preferenceOverride?: Prisma.PreferenceProfileOverrideUncheckedUpdateOneWithoutUserNestedInput
   recommendationEvaluations?: Prisma.RecommendationEvaluationUncheckedUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUncheckedUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUncheckedUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRecommendationEvaluationsInput = {
@@ -1845,6 +2215,8 @@ export type UserCreateWithoutRecommendationEvaluationsInput = {
   preferenceOverride?: Prisma.PreferenceProfileOverrideCreateNestedOneWithoutUserInput
   recommendationSessions?: Prisma.RecommendationSessionCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRecommendationEvaluationsInput = {
@@ -1871,6 +2243,8 @@ export type UserUncheckedCreateWithoutRecommendationEvaluationsInput = {
   preferenceOverride?: Prisma.PreferenceProfileOverrideUncheckedCreateNestedOneWithoutUserInput
   recommendationSessions?: Prisma.RecommendationSessionUncheckedCreateNestedManyWithoutUserInput
   createdTools?: Prisma.ToolUncheckedCreateNestedManyWithoutCreatedByInput
+  privateTools?: Prisma.PrivateToolUncheckedCreateNestedManyWithoutUserInput
+  pocketFolders?: Prisma.PocketFolderUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRecommendationEvaluationsInput = {
@@ -1913,6 +2287,8 @@ export type UserUpdateWithoutRecommendationEvaluationsInput = {
   preferenceOverride?: Prisma.PreferenceProfileOverrideUpdateOneWithoutUserNestedInput
   recommendationSessions?: Prisma.RecommendationSessionUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRecommendationEvaluationsInput = {
@@ -1939,6 +2315,8 @@ export type UserUncheckedUpdateWithoutRecommendationEvaluationsInput = {
   preferenceOverride?: Prisma.PreferenceProfileOverrideUncheckedUpdateOneWithoutUserNestedInput
   recommendationSessions?: Prisma.RecommendationSessionUncheckedUpdateManyWithoutUserNestedInput
   createdTools?: Prisma.ToolUncheckedUpdateManyWithoutCreatedByNestedInput
+  privateTools?: Prisma.PrivateToolUncheckedUpdateManyWithoutUserNestedInput
+  pocketFolders?: Prisma.PocketFolderUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1955,6 +2333,8 @@ export type UserCountOutputType = {
   recommendationSessions: number
   recommendationEvaluations: number
   createdTools: number
+  privateTools: number
+  pocketFolders: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1966,6 +2346,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   recommendationSessions?: boolean | UserCountOutputTypeCountRecommendationSessionsArgs
   recommendationEvaluations?: boolean | UserCountOutputTypeCountRecommendationEvaluationsArgs
   createdTools?: boolean | UserCountOutputTypeCountCreatedToolsArgs
+  privateTools?: boolean | UserCountOutputTypeCountPrivateToolsArgs
+  pocketFolders?: boolean | UserCountOutputTypeCountPocketFoldersArgs
 }
 
 /**
@@ -2034,6 +2416,20 @@ export type UserCountOutputTypeCountCreatedToolsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.ToolWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPrivateToolsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PrivateToolWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPocketFoldersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PocketFolderWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2060,6 +2456,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   recommendationSessions?: boolean | Prisma.User$recommendationSessionsArgs<ExtArgs>
   recommendationEvaluations?: boolean | Prisma.User$recommendationEvaluationsArgs<ExtArgs>
   createdTools?: boolean | Prisma.User$createdToolsArgs<ExtArgs>
+  privateTools?: boolean | Prisma.User$privateToolsArgs<ExtArgs>
+  pocketFolders?: boolean | Prisma.User$pocketFoldersArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2126,6 +2524,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   recommendationSessions?: boolean | Prisma.User$recommendationSessionsArgs<ExtArgs>
   recommendationEvaluations?: boolean | Prisma.User$recommendationEvaluationsArgs<ExtArgs>
   createdTools?: boolean | Prisma.User$createdToolsArgs<ExtArgs>
+  privateTools?: boolean | Prisma.User$privateToolsArgs<ExtArgs>
+  pocketFolders?: boolean | Prisma.User$pocketFoldersArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2144,6 +2544,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     recommendationSessions: Prisma.$RecommendationSessionPayload<ExtArgs>[]
     recommendationEvaluations: Prisma.$RecommendationEvaluationPayload<ExtArgs>[]
     createdTools: Prisma.$ToolPayload<ExtArgs>[]
+    privateTools: Prisma.$PrivateToolPayload<ExtArgs>[]
+    pocketFolders: Prisma.$PocketFolderPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2564,6 +2966,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   recommendationSessions<T extends Prisma.User$recommendationSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$recommendationSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecommendationSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recommendationEvaluations<T extends Prisma.User$recommendationEvaluationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$recommendationEvaluationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecommendationEvaluationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdTools<T extends Prisma.User$createdToolsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdToolsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ToolPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  privateTools<T extends Prisma.User$privateToolsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$privateToolsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PrivateToolPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pocketFolders<T extends Prisma.User$pocketFoldersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pocketFoldersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PocketFolderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3227,6 +3631,54 @@ export type User$createdToolsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.ToolScalarFieldEnum | Prisma.ToolScalarFieldEnum[]
+}
+
+/**
+ * User.privateTools
+ */
+export type User$privateToolsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PrivateTool
+   */
+  select?: Prisma.PrivateToolSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PrivateTool
+   */
+  omit?: Prisma.PrivateToolOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PrivateToolInclude<ExtArgs> | null
+  where?: Prisma.PrivateToolWhereInput
+  orderBy?: Prisma.PrivateToolOrderByWithRelationInput | Prisma.PrivateToolOrderByWithRelationInput[]
+  cursor?: Prisma.PrivateToolWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PrivateToolScalarFieldEnum | Prisma.PrivateToolScalarFieldEnum[]
+}
+
+/**
+ * User.pocketFolders
+ */
+export type User$pocketFoldersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PocketFolder
+   */
+  select?: Prisma.PocketFolderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PocketFolder
+   */
+  omit?: Prisma.PocketFolderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PocketFolderInclude<ExtArgs> | null
+  where?: Prisma.PocketFolderWhereInput
+  orderBy?: Prisma.PocketFolderOrderByWithRelationInput | Prisma.PocketFolderOrderByWithRelationInput[]
+  cursor?: Prisma.PocketFolderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PocketFolderScalarFieldEnum | Prisma.PocketFolderScalarFieldEnum[]
 }
 
 /**

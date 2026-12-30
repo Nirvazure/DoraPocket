@@ -7,7 +7,7 @@ import { recordToolOpened, recordToolSaved } from '@/server/repositories/tool-ac
 function toPocketInventoryItem(item: {
   toolId: string
   savedAt: Date
-  lastUsedAt: Date
+  lastUsedAt: Date | null
   useCount: number
   pinned: boolean
   purchased: boolean
@@ -17,7 +17,7 @@ function toPocketInventoryItem(item: {
   return {
     toolId: item.toolId,
     savedAt: item.savedAt.getTime(),
-    lastUsedAt: item.lastUsedAt.getTime(),
+    lastUsedAt: (item.lastUsedAt ?? item.savedAt).getTime(),
     useCount: item.useCount,
     pinned: item.pinned,
     purchased: item.purchased,
@@ -28,10 +28,12 @@ function toPocketInventoryItem(item: {
 
 export async function listPocketItems(userId: string): Promise<PocketInventoryItem[]> {
   const list = await prisma.pocketItem.findMany({
-    where: { userId },
+    where: { userId, tool: { status: 'active' } },
     orderBy: [{ pinned: 'desc' }, { archived: 'asc' }, { lastUsedAt: 'desc' }, { savedAt: 'desc' }],
   })
-  return list.map(toPocketInventoryItem)
+  return list.flatMap((row) =>
+    row.toolId ? [toPocketInventoryItem({ ...row, toolId: row.toolId })] : [],
+  )
 }
 
 export async function saveToolToPocket(
@@ -49,6 +51,7 @@ export async function saveToolToPocket(
       sourceQuestion: input.sourceQuestion,
     },
     update: {
+      archived: false,
       sourceQuestion: input.sourceQuestion,
     },
   })
@@ -86,7 +89,7 @@ export async function markToolUsed(userId: string, toolId: string) {
     where: { userId_toolId: { userId, toolId } },
     data: {
       lastUsedAt: new Date(),
-      useCount: current.useCount + 1,
+      useCount: { increment: 1 },
     },
   })
   await recordToolOpened(userId, toolId)

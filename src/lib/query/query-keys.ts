@@ -5,6 +5,7 @@ export const queryKeys = {
   },
   pocket: {
     all: ['pocket'] as const,
+    library: (userId: string) => ['pocket', 'library', userId] as const,
     list: (userId?: string) => ['pocket', 'list', userId ?? null] as const,
   },
   marketReviewAggregates: {
@@ -13,7 +14,8 @@ export const queryKeys = {
   },
   marketTools: {
     all: ['marketTools'] as const,
-    search: (query: string, userId?: string) => ['marketTools', query, userId ?? null] as const,
+    search: (query: string, userId?: string, inspiration = false) =>
+      ['marketTools', inspiration ? 'inspiration' : 'standard', query, userId ?? null] as const,
     byIds: (ids: string[], userId?: string) =>
       ['marketTools', 'byIds', [...ids].sort().join(','), userId ?? null] as const,
   },

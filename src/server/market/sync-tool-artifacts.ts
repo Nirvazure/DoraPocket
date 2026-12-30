@@ -10,6 +10,7 @@ type ToolArtifactRecord = {
   status: string
   url: string | null
   iconUrl: string | null
+  icon?: string | null
   embeddedAt: Date | null
 }
 
@@ -27,16 +28,18 @@ function needsFaviconSync(url: string | null, iconUrl: string | null): url is st
   return Boolean(url) && !iconUrl?.trim()
 }
 
-const CONTENT_FIELDS = ['name', 'description', 'category', 'tags'] as const
+const CONTENT_FIELDS = ['name', 'description', 'category', 'tags', 'resourceType'] as const
 
 type ToolWebhookRecord = {
   id: string
   status: string
   url: string | null
   iconUrl: string | null
+  icon?: string | null
   name?: string
   description?: string
   category?: string
+  resourceType?: string
   tags?: string[]
 }
 
@@ -47,7 +50,8 @@ export function toolRecordNeedsArtifactSync(
 ): boolean {
   if (record.status !== 'active') return false
   if (type === 'INSERT' || oldRecord?.status !== 'active') return true
-  if (needsFaviconSync(record.url, record.iconUrl) && record.url !== oldRecord?.url) return true
+  if (!record.icon && needsFaviconSync(record.url, record.iconUrl) && record.url !== oldRecord?.url)
+    return true
   if (!oldRecord) return false
 
   return CONTENT_FIELDS.some(
@@ -84,6 +88,7 @@ export async function syncToolArtifacts(
             status: true,
             url: true,
             iconUrl: true,
+            icon: true,
             index: { select: { embeddedAt: true } },
           },
         })

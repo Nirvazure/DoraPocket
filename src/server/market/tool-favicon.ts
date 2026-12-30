@@ -78,7 +78,7 @@ export async function fetchSiteFavicon(siteUrl: string): Promise<FaviconPayload 
 
 export async function syncToolFavicon(toolId: string, siteUrl: string): Promise<void> {
   const tool = await prisma.tool.findUnique({
-    where: { id: toolId },
+    where: { id: toolId, status: 'active', icon: null },
     select: { iconUrl: true },
   })
   if (!tool) return
@@ -91,7 +91,7 @@ export async function syncToolFavicon(toolId: string, siteUrl: string): Promise<
   const iconUrl = await uploadMarketAsset(objectKey, favicon.buffer, favicon.contentType)
 
   await prisma.tool.updateMany({
-    where: { id: toolId, iconUrl: null },
+    where: { id: toolId, status: 'active', icon: null, iconUrl: null },
     data: {
       iconUrl,
     },

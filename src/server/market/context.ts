@@ -27,6 +27,7 @@ export async function buildMarketContextForUser(
       listRecommendationEvaluations(userId),
     ])
 
+  const eligible = new Set(tools.map((tool) => tool.id))
   const inferred = inferUserPreferenceProfile({
     pocketInventory,
     feedback,
@@ -36,11 +37,13 @@ export async function buildMarketContextForUser(
   })
 
   return {
-    savedItems: pocketInventory.map((item: { toolId: string; sourceQuestion?: string }) => ({
-      toolId: item.toolId,
-      sourceQuestion: item.sourceQuestion,
-    })),
-    feedback,
+    savedItems: pocketInventory
+      .filter((item) => eligible.has(item.toolId))
+      .map((item) => ({
+        toolId: item.toolId,
+        sourceQuestion: item.sourceQuestion,
+      })),
+    feedback: feedback.filter((item) => eligible.has(item.toolId)),
     preferenceProfile: mode === 'applied' ? applyPreferenceOverride(inferred, override) : inferred,
   }
 }

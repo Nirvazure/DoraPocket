@@ -31,6 +31,9 @@ export type ToolMinAggregateOutputType = {
   description: string | null
   category: string | null
   iconUrl: string | null
+  resourceType: string | null
+  placement: string | null
+  icon: string | null
   status: string | null
   pricingModel: string | null
   requiresAuth: boolean | null
@@ -47,6 +50,9 @@ export type ToolMaxAggregateOutputType = {
   description: string | null
   category: string | null
   iconUrl: string | null
+  resourceType: string | null
+  placement: string | null
+  icon: string | null
   status: string | null
   pricingModel: string | null
   requiresAuth: boolean | null
@@ -64,6 +70,9 @@ export type ToolCountAggregateOutputType = {
   category: number
   tags: number
   iconUrl: number
+  resourceType: number
+  placement: number
+  icon: number
   status: number
   pricingModel: number
   requiresAuth: number
@@ -82,6 +91,9 @@ export type ToolMinAggregateInputType = {
   description?: true
   category?: true
   iconUrl?: true
+  resourceType?: true
+  placement?: true
+  icon?: true
   status?: true
   pricingModel?: true
   requiresAuth?: true
@@ -98,6 +110,9 @@ export type ToolMaxAggregateInputType = {
   description?: true
   category?: true
   iconUrl?: true
+  resourceType?: true
+  placement?: true
+  icon?: true
   status?: true
   pricingModel?: true
   requiresAuth?: true
@@ -115,6 +130,9 @@ export type ToolCountAggregateInputType = {
   category?: true
   tags?: true
   iconUrl?: true
+  resourceType?: true
+  placement?: true
+  icon?: true
   status?: true
   pricingModel?: true
   requiresAuth?: true
@@ -205,6 +223,9 @@ export type ToolGroupByOutputType = {
   category: string
   tags: string[]
   iconUrl: string | null
+  resourceType: string
+  placement: string
+  icon: string | null
   status: string
   pricingModel: string
   requiresAuth: boolean | null
@@ -243,6 +264,9 @@ export type ToolWhereInput = {
   category?: Prisma.StringFilter<"Tool"> | string
   tags?: Prisma.StringNullableListFilter<"Tool">
   iconUrl?: Prisma.StringNullableFilter<"Tool"> | string | null
+  resourceType?: Prisma.StringFilter<"Tool"> | string
+  placement?: Prisma.StringFilter<"Tool"> | string
+  icon?: Prisma.StringNullableFilter<"Tool"> | string | null
   status?: Prisma.StringFilter<"Tool"> | string
   pricingModel?: Prisma.StringFilter<"Tool"> | string
   requiresAuth?: Prisma.BoolNullableFilter<"Tool"> | boolean | null
@@ -265,6 +289,9 @@ export type ToolOrderByWithRelationInput = {
   category?: Prisma.SortOrder
   tags?: Prisma.SortOrder
   iconUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  resourceType?: Prisma.SortOrder
+  placement?: Prisma.SortOrder
+  icon?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   pricingModel?: Prisma.SortOrder
   requiresAuth?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -290,6 +317,9 @@ export type ToolWhereUniqueInput = Prisma.AtLeast<{
   category?: Prisma.StringFilter<"Tool"> | string
   tags?: Prisma.StringNullableListFilter<"Tool">
   iconUrl?: Prisma.StringNullableFilter<"Tool"> | string | null
+  resourceType?: Prisma.StringFilter<"Tool"> | string
+  placement?: Prisma.StringFilter<"Tool"> | string
+  icon?: Prisma.StringNullableFilter<"Tool"> | string | null
   status?: Prisma.StringFilter<"Tool"> | string
   pricingModel?: Prisma.StringFilter<"Tool"> | string
   requiresAuth?: Prisma.BoolNullableFilter<"Tool"> | boolean | null
@@ -312,6 +342,9 @@ export type ToolOrderByWithAggregationInput = {
   category?: Prisma.SortOrder
   tags?: Prisma.SortOrder
   iconUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  resourceType?: Prisma.SortOrder
+  placement?: Prisma.SortOrder
+  icon?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   pricingModel?: Prisma.SortOrder
   requiresAuth?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -335,6 +368,9 @@ export type ToolScalarWhereWithAggregatesInput = {
   category?: Prisma.StringWithAggregatesFilter<"Tool"> | string
   tags?: Prisma.StringNullableListFilter<"Tool">
   iconUrl?: Prisma.StringNullableWithAggregatesFilter<"Tool"> | string | null
+  resourceType?: Prisma.StringWithAggregatesFilter<"Tool"> | string
+  placement?: Prisma.StringWithAggregatesFilter<"Tool"> | string
+  icon?: Prisma.StringNullableWithAggregatesFilter<"Tool"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"Tool"> | string
   pricingModel?: Prisma.StringWithAggregatesFilter<"Tool"> | string
   requiresAuth?: Prisma.BoolNullableWithAggregatesFilter<"Tool"> | boolean | null
@@ -352,6 +388,9 @@ export type ToolCreateInput = {
   category: string
   tags?: Prisma.ToolCreatetagsInput | string[]
   iconUrl?: string | null
+  resourceType?: string
+  placement?: string
+  icon?: string | null
   status?: string
   pricingModel?: string
   requiresAuth?: boolean | null
@@ -373,6 +412,9 @@ export type ToolUncheckedCreateInput = {
   category: string
   tags?: Prisma.ToolCreatetagsInput | string[]
   iconUrl?: string | null
+  resourceType?: string
+  placement?: string
+  icon?: string | null
   status?: string
   pricingModel?: string
   requiresAuth?: boolean | null
@@ -394,6 +436,9 @@ export type ToolUpdateInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -415,6 +460,9 @@ export type ToolUncheckedUpdateInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -436,6 +484,9 @@ export type ToolCreateManyInput = {
   category: string
   tags?: Prisma.ToolCreatetagsInput | string[]
   iconUrl?: string | null
+  resourceType?: string
+  placement?: string
+  icon?: string | null
   status?: string
   pricingModel?: string
   requiresAuth?: boolean | null
@@ -453,6 +504,9 @@ export type ToolUpdateManyMutationInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -469,6 +523,9 @@ export type ToolUncheckedUpdateManyInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -504,6 +561,9 @@ export type ToolCountOrderByAggregateInput = {
   category?: Prisma.SortOrder
   tags?: Prisma.SortOrder
   iconUrl?: Prisma.SortOrder
+  resourceType?: Prisma.SortOrder
+  placement?: Prisma.SortOrder
+  icon?: Prisma.SortOrder
   status?: Prisma.SortOrder
   pricingModel?: Prisma.SortOrder
   requiresAuth?: Prisma.SortOrder
@@ -520,6 +580,9 @@ export type ToolMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
   iconUrl?: Prisma.SortOrder
+  resourceType?: Prisma.SortOrder
+  placement?: Prisma.SortOrder
+  icon?: Prisma.SortOrder
   status?: Prisma.SortOrder
   pricingModel?: Prisma.SortOrder
   requiresAuth?: Prisma.SortOrder
@@ -536,6 +599,9 @@ export type ToolMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   category?: Prisma.SortOrder
   iconUrl?: Prisma.SortOrder
+  resourceType?: Prisma.SortOrder
+  placement?: Prisma.SortOrder
+  icon?: Prisma.SortOrder
   status?: Prisma.SortOrder
   pricingModel?: Prisma.SortOrder
   requiresAuth?: Prisma.SortOrder
@@ -548,6 +614,11 @@ export type ToolMinOrderByAggregateInput = {
 export type ToolScalarRelationFilter = {
   is?: Prisma.ToolWhereInput
   isNot?: Prisma.ToolWhereInput
+}
+
+export type ToolNullableScalarRelationFilter = {
+  is?: Prisma.ToolWhereInput | null
+  isNot?: Prisma.ToolWhereInput | null
 }
 
 export type ToolCreateNestedManyWithoutCreatedByInput = {
@@ -625,10 +696,12 @@ export type ToolCreateNestedOneWithoutPocketItemsInput = {
   connect?: Prisma.ToolWhereUniqueInput
 }
 
-export type ToolUpdateOneRequiredWithoutPocketItemsNestedInput = {
+export type ToolUpdateOneWithoutPocketItemsNestedInput = {
   create?: Prisma.XOR<Prisma.ToolCreateWithoutPocketItemsInput, Prisma.ToolUncheckedCreateWithoutPocketItemsInput>
   connectOrCreate?: Prisma.ToolCreateOrConnectWithoutPocketItemsInput
   upsert?: Prisma.ToolUpsertWithoutPocketItemsInput
+  disconnect?: Prisma.ToolWhereInput | boolean
+  delete?: Prisma.ToolWhereInput | boolean
   connect?: Prisma.ToolWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ToolUpdateToOneWithWhereWithoutPocketItemsInput, Prisma.ToolUpdateWithoutPocketItemsInput>, Prisma.ToolUncheckedUpdateWithoutPocketItemsInput>
 }
@@ -669,6 +742,9 @@ export type ToolCreateWithoutCreatedByInput = {
   category: string
   tags?: Prisma.ToolCreatetagsInput | string[]
   iconUrl?: string | null
+  resourceType?: string
+  placement?: string
+  icon?: string | null
   status?: string
   pricingModel?: string
   requiresAuth?: boolean | null
@@ -689,6 +765,9 @@ export type ToolUncheckedCreateWithoutCreatedByInput = {
   category: string
   tags?: Prisma.ToolCreatetagsInput | string[]
   iconUrl?: string | null
+  resourceType?: string
+  placement?: string
+  icon?: string | null
   status?: string
   pricingModel?: string
   requiresAuth?: boolean | null
@@ -738,6 +817,9 @@ export type ToolScalarWhereInput = {
   category?: Prisma.StringFilter<"Tool"> | string
   tags?: Prisma.StringNullableListFilter<"Tool">
   iconUrl?: Prisma.StringNullableFilter<"Tool"> | string | null
+  resourceType?: Prisma.StringFilter<"Tool"> | string
+  placement?: Prisma.StringFilter<"Tool"> | string
+  icon?: Prisma.StringNullableFilter<"Tool"> | string | null
   status?: Prisma.StringFilter<"Tool"> | string
   pricingModel?: Prisma.StringFilter<"Tool"> | string
   requiresAuth?: Prisma.BoolNullableFilter<"Tool"> | boolean | null
@@ -755,6 +837,9 @@ export type ToolCreateWithoutIndexInput = {
   category: string
   tags?: Prisma.ToolCreatetagsInput | string[]
   iconUrl?: string | null
+  resourceType?: string
+  placement?: string
+  icon?: string | null
   status?: string
   pricingModel?: string
   requiresAuth?: boolean | null
@@ -775,6 +860,9 @@ export type ToolUncheckedCreateWithoutIndexInput = {
   category: string
   tags?: Prisma.ToolCreatetagsInput | string[]
   iconUrl?: string | null
+  resourceType?: string
+  placement?: string
+  icon?: string | null
   status?: string
   pricingModel?: string
   requiresAuth?: boolean | null
@@ -811,6 +899,9 @@ export type ToolUpdateWithoutIndexInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -831,6 +922,9 @@ export type ToolUncheckedUpdateWithoutIndexInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -851,6 +945,9 @@ export type ToolCreateWithoutPocketItemsInput = {
   category: string
   tags?: Prisma.ToolCreatetagsInput | string[]
   iconUrl?: string | null
+  resourceType?: string
+  placement?: string
+  icon?: string | null
   status?: string
   pricingModel?: string
   requiresAuth?: boolean | null
@@ -871,6 +968,9 @@ export type ToolUncheckedCreateWithoutPocketItemsInput = {
   category: string
   tags?: Prisma.ToolCreatetagsInput | string[]
   iconUrl?: string | null
+  resourceType?: string
+  placement?: string
+  icon?: string | null
   status?: string
   pricingModel?: string
   requiresAuth?: boolean | null
@@ -907,6 +1007,9 @@ export type ToolUpdateWithoutPocketItemsInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -927,6 +1030,9 @@ export type ToolUncheckedUpdateWithoutPocketItemsInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -947,6 +1053,9 @@ export type ToolCreateWithoutMarketFeedbackInput = {
   category: string
   tags?: Prisma.ToolCreatetagsInput | string[]
   iconUrl?: string | null
+  resourceType?: string
+  placement?: string
+  icon?: string | null
   status?: string
   pricingModel?: string
   requiresAuth?: boolean | null
@@ -967,6 +1076,9 @@ export type ToolUncheckedCreateWithoutMarketFeedbackInput = {
   category: string
   tags?: Prisma.ToolCreatetagsInput | string[]
   iconUrl?: string | null
+  resourceType?: string
+  placement?: string
+  icon?: string | null
   status?: string
   pricingModel?: string
   requiresAuth?: boolean | null
@@ -1003,6 +1115,9 @@ export type ToolUpdateWithoutMarketFeedbackInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1023,6 +1138,9 @@ export type ToolUncheckedUpdateWithoutMarketFeedbackInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1043,6 +1161,9 @@ export type ToolCreateWithoutToolActivitiesInput = {
   category: string
   tags?: Prisma.ToolCreatetagsInput | string[]
   iconUrl?: string | null
+  resourceType?: string
+  placement?: string
+  icon?: string | null
   status?: string
   pricingModel?: string
   requiresAuth?: boolean | null
@@ -1063,6 +1184,9 @@ export type ToolUncheckedCreateWithoutToolActivitiesInput = {
   category: string
   tags?: Prisma.ToolCreatetagsInput | string[]
   iconUrl?: string | null
+  resourceType?: string
+  placement?: string
+  icon?: string | null
   status?: string
   pricingModel?: string
   requiresAuth?: boolean | null
@@ -1099,6 +1223,9 @@ export type ToolUpdateWithoutToolActivitiesInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1119,6 +1246,9 @@ export type ToolUncheckedUpdateWithoutToolActivitiesInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1139,6 +1269,9 @@ export type ToolCreateManyCreatedByInput = {
   category: string
   tags?: Prisma.ToolCreatetagsInput | string[]
   iconUrl?: string | null
+  resourceType?: string
+  placement?: string
+  icon?: string | null
   status?: string
   pricingModel?: string
   requiresAuth?: boolean | null
@@ -1155,6 +1288,9 @@ export type ToolUpdateWithoutCreatedByInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1175,6 +1311,9 @@ export type ToolUncheckedUpdateWithoutCreatedByInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1195,6 +1334,9 @@ export type ToolUncheckedUpdateManyWithoutCreatedByInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ToolUpdatetagsInput | string[]
   iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pricingModel?: Prisma.StringFieldUpdateOperationsInput | string
   requiresAuth?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1260,6 +1402,9 @@ export type ToolSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   category?: boolean
   tags?: boolean
   iconUrl?: boolean
+  resourceType?: boolean
+  placement?: boolean
+  icon?: boolean
   status?: boolean
   pricingModel?: boolean
   requiresAuth?: boolean
@@ -1283,6 +1428,9 @@ export type ToolSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   category?: boolean
   tags?: boolean
   iconUrl?: boolean
+  resourceType?: boolean
+  placement?: boolean
+  icon?: boolean
   status?: boolean
   pricingModel?: boolean
   requiresAuth?: boolean
@@ -1301,6 +1449,9 @@ export type ToolSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   category?: boolean
   tags?: boolean
   iconUrl?: boolean
+  resourceType?: boolean
+  placement?: boolean
+  icon?: boolean
   status?: boolean
   pricingModel?: boolean
   requiresAuth?: boolean
@@ -1319,6 +1470,9 @@ export type ToolSelectScalar = {
   category?: boolean
   tags?: boolean
   iconUrl?: boolean
+  resourceType?: boolean
+  placement?: boolean
+  icon?: boolean
   status?: boolean
   pricingModel?: boolean
   requiresAuth?: boolean
@@ -1328,7 +1482,7 @@ export type ToolSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ToolOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "url" | "description" | "category" | "tags" | "iconUrl" | "status" | "pricingModel" | "requiresAuth" | "platform" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["tool"]>
+export type ToolOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "url" | "description" | "category" | "tags" | "iconUrl" | "resourceType" | "placement" | "icon" | "status" | "pricingModel" | "requiresAuth" | "platform" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["tool"]>
 export type ToolInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdBy?: boolean | Prisma.Tool$createdByArgs<ExtArgs>
   index?: boolean | Prisma.Tool$indexArgs<ExtArgs>
@@ -1361,6 +1515,9 @@ export type $ToolPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     category: string
     tags: string[]
     iconUrl: string | null
+    resourceType: string
+    placement: string
+    icon: string | null
     status: string
     pricingModel: string
     requiresAuth: boolean | null
@@ -1803,6 +1960,9 @@ export interface ToolFieldRefs {
   readonly category: Prisma.FieldRef<"Tool", 'String'>
   readonly tags: Prisma.FieldRef<"Tool", 'String[]'>
   readonly iconUrl: Prisma.FieldRef<"Tool", 'String'>
+  readonly resourceType: Prisma.FieldRef<"Tool", 'String'>
+  readonly placement: Prisma.FieldRef<"Tool", 'String'>
+  readonly icon: Prisma.FieldRef<"Tool", 'String'>
   readonly status: Prisma.FieldRef<"Tool", 'String'>
   readonly pricingModel: Prisma.FieldRef<"Tool", 'String'>
   readonly requiresAuth: Prisma.FieldRef<"Tool", 'Boolean'>

@@ -24,42 +24,41 @@ type SaveFeedbackResponse = {
   aggregates: Record<string, MarketReviewAggregate>
 }
 
-type SubmitMarketToolInput = {
-  name: string
-  url: string
-  description: string
-  tags: string[]
-}
+import type { SubmissionInput as SubmitMarketToolInput } from '@/shared/market/submission'
 
 export function keepMarketDataForViewer(
   previous: ToolItem[] | undefined,
   previousQuery: { queryKey: readonly unknown[] } | undefined,
   userId?: string,
+  inspiration = false,
 ) {
+  if (previousQuery?.queryKey[1] !== (inspiration ? 'inspiration' : 'standard')) return undefined
   return previousQuery?.queryKey.at(-1) === (userId ?? null) ? previous : undefined
 }
 
-export function getMarketToolsQueryOptions(searchQuery = '', userId?: string) {
+export function getMarketToolsQueryOptions(searchQuery = '', userId?: string, inspiration = false) {
   const normalizedQuery = normalizeMarketSearchQuery(searchQuery) ?? ''
 
   return {
-    queryKey: queryKeys.marketTools.search(normalizedQuery, userId),
-    queryFn: async () => {
-      const url =
-        normalizedQuery.length > 0
-          ? `/api/market/tools?q=${encodeURIComponent(normalizedQuery)}`
-          : '/api/market/tools'
-      return apiFetch<ToolItem[]>(url)
+    queryKey: queryKeys.marketTools.search(normalizedQuery, userId, inspiration),
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
+      const params = new URLSearchParams()
+      if (normalizedQuery) params.set('q', normalizedQuery)
+      if (inspiration) params.set('placement', 'inspiration')
+      return apiFetch<ToolItem[]>(
+        '/api/market/tools' + (params.size ? '?' + params.toString() : ''),
+        { signal },
+      )
     },
   }
 }
 
-export function useMarketToolsQuery(searchQuery = '') {
+export function useMarketToolsQuery(searchQuery = '', inspiration = false) {
   const { userId } = useAuthenticatedQueryEnabled()
   return useQuery({
-    ...getMarketToolsQueryOptions(searchQuery, userId),
+    ...getMarketToolsQueryOptions(searchQuery, userId, inspiration),
     placeholderData: (previous, previousQuery) =>
-      keepMarketDataForViewer(previous, previousQuery, userId),
+      keepMarketDataForViewer(previous, previousQuery, userId, inspiration),
   })
 }
 

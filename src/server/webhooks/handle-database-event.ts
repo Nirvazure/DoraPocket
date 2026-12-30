@@ -21,6 +21,8 @@ function parseToolRecord(record: Record<string, unknown> | null) {
     status: asString(record.status) ?? 'inactive',
     url: asString(record.url),
     iconUrl: asString(record.iconUrl),
+    icon: asString(record.icon),
+    resourceType: asString(record.resourceType) ?? undefined,
     name: asString(record.name) ?? undefined,
     description: asString(record.description) ?? undefined,
     category: asString(record.category) ?? undefined,
