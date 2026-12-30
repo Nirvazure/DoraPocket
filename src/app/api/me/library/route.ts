@@ -1,5 +1,10 @@
 import { verifySession } from '@/server/auth/dal'
-import { applyLibraryCommand, listLibrary, LibraryError } from '@/server/repositories/library-repo'
+import {
+  countLibrary,
+  applyLibraryCommand,
+  listLibrary,
+  LibraryError,
+} from '@/server/repositories/library-repo'
 import { libraryCommandSchema } from '@/shared/user/library'
 
 function json(data: unknown, status = 200) {
@@ -12,7 +17,11 @@ async function handle(request: Request) {
     const userId = session.user.id
     if (request.headers.get('x-library-user') !== userId)
       return json({ message: '当前账号已变化，请刷新页面' }, 403)
-    if (request.method === 'GET') return json(await listLibrary(userId))
+    if (request.method === 'GET') {
+      if (new URL(request.url).searchParams.get('view') === 'count')
+        return json({ count: await countLibrary(userId) })
+      return json(await listLibrary(userId))
+    }
     const origin = request.headers.get('origin')
     if (origin && origin !== new URL(request.url).origin)
       return json({ message: '不允许跨站写入' }, 403)

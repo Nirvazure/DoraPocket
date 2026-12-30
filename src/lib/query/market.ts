@@ -53,10 +53,11 @@ export function getMarketToolsQueryOptions(searchQuery = '', userId?: string, in
   }
 }
 
-export function useMarketToolsQuery(searchQuery = '', inspiration = false) {
+export function useMarketToolsQuery(searchQuery = '', inspiration = false, enabled = true) {
   const { userId } = useAuthenticatedQueryEnabled()
   return useQuery({
     ...getMarketToolsQueryOptions(searchQuery, userId, inspiration),
+    enabled,
     placeholderData: (previous, previousQuery) =>
       keepMarketDataForViewer(previous, previousQuery, userId, inspiration),
   })

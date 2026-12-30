@@ -10,7 +10,16 @@ export const statuses = {
   archived: '已归档',
 }
 
+export const sortOptions = {
+  default: '默认排序',
+  saved: '最近收藏',
+  opened: '最近打开',
+  count: '打开次数',
+  rating: '个人评分',
+  name: '名称顺序',
+}
 export type LibraryFilters = {
+  sort: keyof typeof sortOptions
   query: string
   status: keyof typeof statuses
   folder: string
@@ -18,6 +27,7 @@ export type LibraryFilters = {
   category: string
 }
 export const defaultFilters: LibraryFilters = {
+  sort: 'default',
   query: '',
   status: 'all',
   folder: '',
@@ -39,9 +49,21 @@ type Searchable = Pick<
   | 'archived'
   | 'pinned'
   | 'purchased'
+  | 'personalRating'
+  | 'lastUsedAt'
+  | 'useCount'
   | 'savedAt'
   | 'toolId'
 >
+
+export function folderCounts(items: Pick<LibraryItem, 'folderId'>[]) {
+  const counts = new Map<string, number>([['', items.length]])
+  for (const item of items) {
+    const key = item.folderId ?? 'none'
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  return counts
+}
 
 export function filterLibrary<T extends Searchable>(items: T[], filters: LibraryFilters): T[] {
   const { status, folder, type, category } = filters
@@ -65,12 +87,25 @@ export function filterLibrary<T extends Searchable>(items: T[], filters: Library
       if (status === 'pinned' || status === 'purchased') return item[status]
       return item.usageStatus === status
     })
-    .sort(
-      (a, b) =>
-        Number(a.archived) - Number(b.archived) ||
-        Number(b.pinned) - Number(a.pinned) ||
-        b.savedAt - a.savedAt,
-    )
+    .sort((a, b) => {
+      const newest = b.savedAt - a.savedAt
+      switch (filters.sort) {
+        case 'name':
+          return a.name.localeCompare(b.name, 'zh-CN', { numeric: true }) || newest
+        case 'rating':
+          return (b.personalRating ?? 0) - (a.personalRating ?? 0) || newest
+        case 'count':
+          return b.useCount - a.useCount || newest
+        case 'opened':
+          return (b.lastUsedAt ?? 0) - (a.lastUsedAt ?? 0) || newest
+        case 'saved':
+          return newest
+        default:
+          return (
+            Number(a.archived) - Number(b.archived) || Number(b.pinned) - Number(a.pinned) || newest
+          )
+      }
+    })
 }
 
 export function guessResourceType(url: string) {

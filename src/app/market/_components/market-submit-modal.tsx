@@ -1,4 +1,5 @@
 'use client'
+import { MarketDialog } from './market-dialog'
 
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -36,7 +37,7 @@ export function MarketSubmitModal({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 px-4 backdrop-blur-sm">
+    <MarketDialog title="提交到道具库" pending={pending} onClose={onClose}>
       <DisplayPanel className="max-h-[90dvh] overflow-auto w-full max-w-xl rounded-[2rem] bg-white p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <DisplayPanelHeader className="p-0">
@@ -49,6 +50,7 @@ export function MarketSubmitModal({
             type="button"
             variant="ghost"
             size="icon"
+            aria-label="关闭"
             className="rounded-full text-muted-foreground hover:bg-slate-100 hover:text-foreground"
             disabled={pending}
             onClick={onClose}
@@ -61,12 +63,14 @@ export function MarketSubmitModal({
             <Input
               value={draft.name}
               onChange={(event) => onDraftChange({ ...draft, name: event.target.value })}
+              aria-label="工具名称"
               placeholder="工具名称"
               className="rounded-2xl"
             />
             <Input
               value={draft.url}
               onChange={(event) => onDraftChange({ ...draft, url: event.target.value })}
+              aria-label="工具网址"
               placeholder="工具网址"
               className="rounded-2xl"
             />
@@ -145,6 +149,6 @@ export function MarketSubmitModal({
           </Button>
         </div>
       </DisplayPanel>
-    </div>
+    </MarketDialog>
   )
 }

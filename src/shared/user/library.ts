@@ -71,6 +71,9 @@ export type LibraryCommand = z.infer<typeof libraryCommandSchema>
 export type LibraryItem = Required<z.infer<typeof fields>> & {
   id: string
   toolId: string | null
+  customIcon?: string | null
+  iconUrl?: string | null
+  originalLogo?: string | null
   available: boolean
   category: ToolCategory
   resourceType: ResourceType

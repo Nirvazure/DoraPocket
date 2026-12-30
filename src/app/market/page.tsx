@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import { MarketPageClient } from './market-page-client'
-import type { MarketSectionKey } from '@/shared/market/market-scope'
+import { parseSection } from '@/shared/market/market-scope'
 
 export const metadata: Metadata = {
   title: '道具库 | DoraPocket',
@@ -13,6 +14,7 @@ type MarketRoutePageProps = {
 
 export default async function MarketRoutePage({ searchParams }: MarketRoutePageProps) {
   const params = await searchParams
-  const initialSection: MarketSectionKey | null = params.section === 'pocket' ? 'pocket' : null
+  if (params.section === 'pocket') redirect('/profile')
+  const initialSection = parseSection(params.section)
   return <MarketPageClient initialSection={initialSection} />
 }

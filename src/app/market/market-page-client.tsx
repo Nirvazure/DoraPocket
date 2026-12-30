@@ -1,18 +1,13 @@
 'use client'
 
-import { PersonalLibrary } from './_components/personal-library'
-import {
-  RESOURCE_TYPE_LABELS,
-  isResourceType,
-  type ResourceType,
-} from '@/shared/market/resource-types'
+import { Plus } from 'lucide-react'
+import { useSearchParams } from 'next/navigation'
+import { redirectToLoginUnlessAuthenticated } from '@/lib/query/auth-session'
 import { useMemo, useState, useSyncExternalStore } from 'react'
-import { LogIn, Store, FolderHeart } from 'lucide-react'
 import { AppNav } from '@/components/common/app-nav'
 import { PageShell } from '@/components/common/page-shell'
 import { UnifiedTopBar } from '@/components/common/unified-top-bar'
 import { MarketCategoryNav } from '@/app/market/_components/market-category-nav'
-import { MarketCuratedHome } from '@/app/market/_components/market-curated-home'
 import {
   MarketPageSkeleton,
   MarketToolGridSkeleton,
@@ -22,7 +17,7 @@ import { MarketDeleteConfirmModal } from '@/app/market/_components/market-delete
 import { MarketSubmitModal } from '@/app/market/_components/market-submit-modal'
 import { MarketToolGrid } from '@/app/market/_components/market-tool-grid'
 import { MarketToolbar } from '@/app/market/_components/market-toolbar'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import {
   DisplayPanel,
   DisplayPanelContent,
@@ -46,13 +41,14 @@ import {
   useRemoveToolFromPocketMutation,
   useSaveToolToPocketMutation,
 } from '@/lib/query/pocket'
-import { cn } from '@/lib/utils'
 import type { MarketSectionKey } from '@/shared/market/market-scope'
 import {
   buildActivePocketToolIds,
-  DISCOVER_HOME_SECTION_KEY,
-  type MarketDiscoverSectionKey,
-  type MarketToolCardItem,
+  isZone,
+  parseSection,
+  sectionCounts,
+  SECTIONS,
+  matchesSection,
 } from '@/shared/market/market-scope'
 import { resolveIsOwnedByViewer } from '@/shared/market/owned-tool-delete'
 import { APP_BRAND_TITLE, PAGE_COPY } from '@/shared/copy/ui-copy'
@@ -76,26 +72,19 @@ type MarketPageClientProps = {
   initialSection?: MarketSectionKey | null
 }
 
-function rankFeaturedTool(tool: {
-  reviewAggregate: { averageStar: number | null; reviewCount: number } | null
-  ratingSummary: { score: number }
-  usageStats: { saves: number }
-  tags: string[]
-}) {
-  const aggregate = tool.reviewAggregate
-  return (
-    (aggregate?.averageStar ?? 0) * 24 +
-    (aggregate?.reviewCount ?? 0) * 4 +
-    Math.max(0, tool.ratingSummary.score) * 3 +
-    tool.usageStats.saves * 0.5 +
-    tool.tags.length * 1.5
-  )
-}
-
 export function MarketPageClient({ initialSection = null }: MarketPageClientProps) {
-  const [resource, setResource] = useState<ResourceType | 'all'>('all')
+  const params = useSearchParams()
+  const section = params ? parseSection(params.get('section')) : (initialSection ?? 'all')
+  const inspiration = section === 'inspiration'
+  function selectSection(key: MarketSectionKey) {
+    if (key === 'all' || isZone(key)) setQuery('')
+    const url = new URL(window.location.href)
+    url.searchParams.delete('type')
+    if (key === 'all') url.searchParams.delete('section')
+    else url.searchParams.set('section', key)
+    if (url.href !== window.location.href) window.history.pushState(null, '', url)
+  }
   const [query, setQuery] = useState('')
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [pendingDeleteToolId, setPendingDeleteToolId] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const debouncedQuery = useDebouncedValue(query, 300)
@@ -107,13 +96,16 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
   const submitMarketToolMutation = useSubmitMarketToolMutation()
   const deleteMarketToolMutation = useDeleteMarketToolMutation()
   const saveMarketFeedbackMutation = useSaveMarketFeedbackMutation()
+  const standard = useMarketToolsQuery()
+  const ideas = useMarketToolsQuery('', true)
+  const search = useMarketToolsQuery(debouncedQuery, inspiration, Boolean(debouncedQuery.trim()))
   const {
     data: marketTools = [],
     isPending: marketToolsPending,
     isFetching: marketToolsFetching,
     isError: marketToolsError,
     refetch: refetchMarketTools,
-  } = useMarketToolsQuery(debouncedQuery, resource === 'inspiration')
+  } = debouncedQuery.trim() ? search : inspiration ? ideas : standard
   const { data: reviewAggregates = {}, isPending: reviewAggregatesPending } =
     useMarketReviewAggregatesQuery()
   const hasMounted = useSyncExternalStore(
@@ -122,8 +114,10 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
     () => false,
   )
 
-  const showInitialSkeleton = !hasMounted || (marketToolsPending && reviewAggregatesPending)
-  const showGridSkeleton = !showInitialSkeleton && marketToolsFetching
+  const showInitialSkeleton = !hasMounted || (standard.isPending && reviewAggregatesPending)
+  const shortQuery = query.trim().length === 1 && !/\p{Script=Han}/u.test(query)
+  const showGridSkeleton =
+    !showInitialSkeleton && (marketToolsFetching || marketToolsPending || debouncedQuery !== query)
 
   const pocketToolIds = useMemo(() => buildActivePocketToolIds(pocketInventory), [pocketInventory])
   const authUser =
@@ -137,20 +131,21 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
 
   const viewerUserId = authUser?.id ?? null
 
-  const mergedMarketTools = useMemo(() => {
-    return marketTools
-      .filter(
-        (tool) =>
-          resource === 'all' ||
-          (tool.resourceType ?? 'other') === resource ||
-          (resource === 'inspiration' && tool.placement === 'inspiration_only'),
-      )
-      .map((tool) => ({
-        ...tool,
-        isOwnedByViewer: resolveIsOwnedByViewer(tool.createdByUserId, viewerUserId),
-      }))
-  }, [marketTools, resource, viewerUserId])
-
+  const counts = useMemo(
+    () => sectionCounts(standard.data ?? [], ideas.data?.length),
+    [standard.data, ideas.data],
+  )
+  const mergedMarketTools = useMemo(
+    () =>
+      marketTools
+        .filter((tool) => matchesSection(tool, section))
+        .map((tool) => ({
+          ...tool,
+          isOwnedByViewer: resolveIsOwnedByViewer(tool.createdByUserId, viewerUserId),
+          reviewAggregate: reviewAggregates[tool.id] ?? null,
+        })),
+    [marketTools, section, viewerUserId, reviewAggregates],
+  )
   const toolCardActions = useAuthenticatedToolActions({
     authPending,
     isAuthenticated,
@@ -193,40 +188,22 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
     )
   }
 
-  const marketModel = useMarketPageModel(
-    mergedMarketTools,
-    reviewAggregates,
-    submitMarketToolMutation.mutateAsync,
-    { pocketToolIds, initialSection, query, onQueryChange: setQuery },
-  )
-
-  const hasQuery = marketModel.query.trim().length > 0
-  const showDiscoverHomepage =
-    marketModel.marketScope === 'discover' &&
-    resource === 'all' &&
-    !hasQuery &&
-    marketModel.selectedSection === DISCOVER_HOME_SECTION_KEY
-
-  const featuredMarketTools = useMemo(
-    () =>
-      mergedMarketTools
-        .map(
-          (tool): MarketToolCardItem => ({
-            ...tool,
-            reviewAggregate: reviewAggregates[tool.id] ?? null,
-          }),
-        )
-        .sort((a, b) => rankFeaturedTool(b) - rankFeaturedTool(a))
-        .slice(0, 6),
-    [mergedMarketTools, reviewAggregates],
-  )
-
-  const inPocket = marketModel.marketScope === 'pocket'
-  const loading = inPocket ? !hasMounted || authPending : showInitialSkeleton
+  const marketModel = useMarketPageModel(mergedMarketTools, submitMarketToolMutation.mutateAsync)
+  const actions = {
+    savedToolIds: pocketToolIds,
+    onSaveTool: toolCardActions.saveTool,
+    onRemoveTool: (toolId: string) => removeToolFromPocketMutation.mutate({ toolId }),
+    onOpenTool: toolCardActions.openTool,
+    onReviewTool: (id: string) => {
+      if (redirectToLoginUnlessAuthenticated(authPending, isAuthenticated))
+        marketModel.openReviewTool(id)
+    },
+    onDeleteTool: handleDeleteOwnedTool,
+  }
   return (
     <PageShell
-      className="overflow-hidden"
-      contentClassName="pb-5 pt-4 sm:pt-5 lg:pt-6"
+      className="overflow-hidden lg:flex lg:flex-col"
+      contentClassName="pb-24 pt-4 sm:pt-5 lg:h-auto lg:flex-1 lg:overflow-hidden lg:py-4"
       header={
         <UnifiedTopBar
           title={APP_BRAND_TITLE}
@@ -235,79 +212,19 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
         />
       }
     >
-      {loading ? (
+      {showInitialSkeleton ? (
         <MarketPageSkeleton />
-      ) : inPocket ? (
-        <div className="dp-market-content-shell mb-16">
-          {viewerUserId ? (
-            <PersonalLibrary key={viewerUserId} userId={viewerUserId} />
-          ) : (
-            <DisplayPanel className="rounded-[1.8rem] border-dashed border-slate-200 bg-slate-50/80 shadow-none">
-              <DisplayPanelContent className="space-y-3 p-6 text-center">
-                <DisplayPanelTitle className="text-xl text-slate-950">
-                  先登录，再管理口袋里的工具
-                </DisplayPanelTitle>
-                <DisplayPanelDescription className="text-sm text-slate-600">
-                  登录后，DoraPocket 才能为你同步收藏和使用记录。
-                </DisplayPanelDescription>
-                <a
-                  href="/login"
-                  className={cn(
-                    buttonVariants({ variant: 'default' }),
-                    'mt-2 inline-flex h-10 rounded-full px-4 text-sm font-bold',
-                  )}
-                >
-                  <LogIn className="h-4 w-4" />
-                  去登录
-                </a>
-              </DisplayPanelContent>
-            </DisplayPanel>
-          )}
-        </div>
       ) : (
-        <div
-          className={cn('dp-market-workbench', sidebarCollapsed && 'dp-market-workbench-collapsed')}
-        >
-          <MarketCategoryNav
-            navigationEntries={
-              marketModel.navigationEntries as ReadonlyArray<
-                readonly [MarketDiscoverSectionKey, string]
-              >
-            }
-            categoryCounts={marketModel.categoryCounts}
-            selectedSection={marketModel.selectedSection}
-            collapsed={sidebarCollapsed}
-            onToggleCollapsed={() => setSidebarCollapsed((value) => !value)}
-            onSelect={marketModel.selectSection}
-          />
-
-          <div className="dp-market-content-shell">
-            <MarketToolbar
-              query={marketModel.query}
-              onQueryChange={marketModel.setQuery}
-              onOpenSubmit={() => marketModel.setSubmitOpen(true)}
-              rightSlot={
-                <select
-                  aria-label="资源类型"
-                  value={resource}
-                  className="h-10 rounded-full border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 focus-visible:ring-2 focus-visible:ring-primary"
-                  onChange={(e) => {
-                    const next = e.currentTarget.value
-                    setResource(isResourceType(next) ? next : 'all')
-                  }}
-                >
-                  <option value="all">全部类型</option>
-                  {Object.entries(RESOURCE_TYPE_LABELS).map(([key, label]) => (
-                    <option key={key} value={key}>
-                      {key === 'inspiration' ? '灵感专区' : label}
-                    </option>
-                  ))}
-                </select>
-              }
-            />
-
-            <div className="dp-market-body-slot px-1 pb-1">
-              {showGridSkeleton ? (
+        <div className="dp-market-workbench lg:h-full lg:grid-rows-[minmax(0,1fr)]">
+          <MarketCategoryNav counts={counts} selectedSection={section} onSelect={selectSection} />
+          <div className="dp-market-content-shell lg:h-full lg:min-h-0 lg:items-stretch lg:gap-2">
+            <MarketToolbar title={SECTIONS[section]} query={query} onQueryChange={setQuery} />
+            <div className="dp-market-body-slot min-w-0 px-1 pb-1 lg:grid lg:grid-rows-[minmax(0,1fr)] lg:self-stretch lg:overflow-hidden">
+              {shortQuery ? (
+                <p className="py-12 text-center text-sm text-slate-600">
+                  请输入至少两个英文字符或一个汉字
+                </p>
+              ) : showGridSkeleton ? (
                 <MarketToolGridSkeleton />
               ) : marketToolsError ? (
                 <DisplayPanel className="rounded-[1.8rem] border-dashed border-slate-200 bg-slate-50/80 shadow-none">
@@ -327,67 +244,47 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
                     </Button>
                   </DisplayPanelContent>
                 </DisplayPanel>
-              ) : marketModel.currentCategoryTools.length === 0 ? (
-                <DisplayPanel className="rounded-[1.8rem] border-dashed border-slate-200 bg-slate-50/80 shadow-none">
-                  <DisplayPanelContent className="space-y-2 p-6 text-center">
-                    <DisplayPanelTitle className="text-xl text-slate-950">
-                      没有找到匹配的工具
-                    </DisplayPanelTitle>
-                    <DisplayPanelDescription className="text-sm text-slate-600">
-                      {PAGE_COPY.market.noSearchResult}
-                    </DisplayPanelDescription>
-                  </DisplayPanelContent>
-                </DisplayPanel>
-              ) : showDiscoverHomepage ? (
-                <MarketCuratedHome
-                  featuredTools={featuredMarketTools}
-                  savedToolIds={pocketToolIds}
-                  onSaveTool={toolCardActions.saveTool}
-                  onRemoveTool={(toolId) => removeToolFromPocketMutation.mutate({ toolId })}
-                  onOpenTool={toolCardActions.openTool}
-                  onReviewTool={marketModel.openReviewTool}
-                  onDeleteTool={handleDeleteOwnedTool}
-                />
+              ) : mergedMarketTools.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-slate-200 bg-white/60 py-16 text-center">
+                  <h2 className="font-semibold text-slate-900">没有找到匹配的工具</h2>
+                  <p className="mt-2 text-sm text-slate-500">
+                    {SECTIONS[section]}
+                    {query.trim() ? ' · “' + query.trim() + '”' : ''}
+                  </p>
+                  <Button
+                    variant="outline"
+                    className="mt-4 rounded-full"
+                    onClick={() => selectSection('all')}
+                  >
+                    浏览全部工具
+                  </Button>
+                </div>
               ) : (
-                <section>
-                  <MarketToolGrid
-                    tools={marketModel.currentCategoryTools}
-                    savedToolIds={pocketToolIds}
-                    onSaveTool={toolCardActions.saveTool}
-                    onRemoveTool={(toolId) => removeToolFromPocketMutation.mutate({ toolId })}
-                    onOpenTool={toolCardActions.openTool}
-                    onReviewTool={marketModel.openReviewTool}
-                    onDeleteTool={handleDeleteOwnedTool}
-                  />
-                </section>
+                <MarketToolGrid
+                  key={JSON.stringify([section, debouncedQuery])}
+                  tools={mergedMarketTools}
+                  {...actions}
+                />
               )}
             </div>
           </div>
         </div>
       )}
-
-      {!loading ? (
-        <button
-          type="button"
-          className="dp-market-pocket-fab"
-          aria-label={marketModel.marketScope === 'discover' ? '打开我的口袋' : '返回道具市场'}
-          onClick={() =>
-            marketModel.setScope(marketModel.marketScope === 'discover' ? 'pocket' : 'discover')
-          }
-        >
-          <span className="dp-market-pocket-fab-image">
-            {marketModel.marketScope === 'discover' ? (
-              <FolderHeart className="dp-market-pocket-fab-glyph" />
-            ) : (
-              <Store className="dp-market-pocket-fab-glyph" />
-            )}
-          </span>
-          <span className="dp-market-pocket-fab-label">
-            {marketModel.marketScope === 'discover' ? '我的口袋' : '道具市场'}
-          </span>
-        </button>
-      ) : null}
-
+      <Button
+        type="button"
+        size="icon"
+        aria-label={PAGE_COPY.market.submitAction}
+        title={PAGE_COPY.market.submitAction}
+        aria-haspopup="dialog"
+        disabled={authPending}
+        className="fixed bottom-6 right-5 z-20 size-12 rounded-full shadow-lg shadow-sky-500/25 ring-2 ring-white transition-transform hover:bg-sky-600 motion-safe:hover:-translate-y-0.5 lg:right-[max(2rem,calc((100vw-120rem)/2+2rem))]"
+        onClick={() => {
+          if (redirectToLoginUnlessAuthenticated(authPending, isAuthenticated))
+            marketModel.setSubmitOpen(true)
+        }}
+      >
+        <Plus aria-hidden className="size-6" />
+      </Button>
       <MarketSubmitModal
         open={marketModel.submitOpen}
         draft={marketModel.draft}
@@ -406,19 +303,6 @@ export function MarketPageClient({ initialSection = null }: MarketPageClientProp
         onClose={handleCloseDeleteConfirm}
         onConfirm={handleConfirmDeleteOwnedTool}
       />
-
-      {deletePending ? (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 px-4 backdrop-blur-[1px]"
-          role="status"
-          aria-live="polite"
-          aria-busy="true"
-        >
-          <p className="rounded-full bg-white px-5 py-3 text-sm font-bold text-foreground shadow-lg">
-            {PAGE_COPY.market.deleteOwnedPending}
-          </p>
-        </div>
-      ) : null}
 
       <MarketReviewDrawer
         key={marketModel.reviewTool?.id ?? 'closed'}

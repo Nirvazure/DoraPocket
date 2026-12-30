@@ -1,3 +1,6 @@
+'use client'
+import { useState } from 'react'
+import Image from 'next/image'
 import {
   Blocks,
   Bookmark,
@@ -10,7 +13,7 @@ import {
   GitBranch,
   Globe,
   GraduationCap,
-  Image,
+  Image as Picture,
   Monitor,
   Palette,
   PenLine,
@@ -38,7 +41,7 @@ const glyphs: Record<string, LucideIcon> = {
   'git-branch': GitBranch,
   globe: Globe,
   'graduation-cap': GraduationCap,
-  image: Image,
+  image: Picture,
   monitor: Monitor,
   palette: Palette,
   'pen-line': PenLine,
@@ -64,13 +67,33 @@ const fallback: Record<string, LucideIcon> = {
 
 export function ResourceIcon({
   icon,
+  iconUrl,
+  originalLogo,
   resourceType,
   className,
 }: {
+  iconUrl?: string | null
+  originalLogo?: string | null
   icon?: string | null
   resourceType?: string
   className?: string
 }) {
+  const [failed, setFailed] = useState<string[]>([])
+  const src = [originalLogo, iconUrl].find((url) => url && !failed.includes(url))
+  if (src)
+    return (
+      <Image
+        key={src}
+        src={src}
+        width={64}
+        height={64}
+        unoptimized
+        alt=""
+        referrerPolicy="no-referrer"
+        className={cn('object-contain', className)}
+        onError={() => setFailed((old) => [...old, src])}
+      />
+    )
   const Glyph =
     icon && Object.hasOwn(glyphs, icon)
       ? glyphs[icon]
@@ -84,7 +107,7 @@ const sizes = {
   sm: 'size-6',
   md: 'size-7',
   lg: 'size-10',
-  card: 'size-8',
+  card: 'size-9',
   hero: 'size-12 sm:size-16',
   watermark: 'size-48 sm:size-56',
 }
@@ -100,6 +123,7 @@ export function MarketToolIcon({
   return (
     <ResourceIcon
       icon={tool.icon}
+      iconUrl={tool.iconUrl}
       resourceType={tool.resourceType}
       className={cn('shrink-0', sizes[size], tone === 'on-dark' && 'text-white')}
     />

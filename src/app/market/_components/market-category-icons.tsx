@@ -1,49 +1,40 @@
-import type { LucideIcon } from 'lucide-react'
 import {
   Bot,
+  Boxes,
+  CodeXml,
+  GraduationCap,
+  Image,
+  Palette,
+  Search,
+  Sparkles,
   Server,
   Workflow,
   Gamepad2,
   Clapperboard,
-  Briefcase,
-  Code2,
-  FolderHeart,
-  GraduationCap,
-  Image as ImageIcon,
-  Palette,
-  PenSquare,
-  Search,
-  Sparkles,
+  LayoutGrid,
+  GitBranch,
+  Store,
+  GalleryHorizontal,
+  Blocks,
+  type LucideIcon,
 } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import type { ToolCategory } from '@/shared/market/tool-registry'
-
-export type MarketCategoryKey = 'discover_home' | 'pocket' | ToolCategory
-
-const CATEGORY_ICON_MAP: Record<MarketCategoryKey, LucideIcon> = {
-  discover_home: Sparkles,
-  pocket: FolderHeart,
+import type { MarketSectionKey } from '@/shared/market/market-scope'
+export const CATEGORY_ICON_MAP: Record<MarketSectionKey, LucideIcon> = {
+  all: LayoutGrid,
   ai: Bot,
-  research: Search,
-  development: Code2,
+  development: CodeXml,
+  frameworks: Blocks,
   design: Palette,
+  image: Image,
+  media: Clapperboard,
   productivity: Workflow,
-  office: Briefcase,
+  research: Search,
+  learning: GraduationCap,
   system: Server,
   lifestyle: Gamepad2,
-  media: Clapperboard,
-  image: ImageIcon,
-  learning: GraduationCap,
-  writing: PenSquare,
-  other: Briefcase,
-}
-
-type MarketCategoryIconProps = {
-  category: MarketCategoryKey
-  className?: string
-}
-
-export function MarketCategoryIcon({ category, className }: MarketCategoryIconProps) {
-  const Icon = CATEGORY_ICON_MAP[category]
-  return <Icon className={cn('h-4 w-4', className)} />
+  other: Boxes,
+  github: GitBranch,
+  skill: Sparkles,
+  marketplace: Store,
+  inspiration: GalleryHorizontal,
 }

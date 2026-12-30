@@ -5,7 +5,19 @@ import {
   listMarketFeedback,
   saveMarketFeedback,
 } from '@/server/repositories/market-feedback-repo'
-import type { MarketReviewTag, ToolVote } from '@/shared/market/market-types'
+import { z } from 'zod'
+import { findToolById } from '@/server/repositories/tool-repo'
+import {
+  POSITIVE_MARKET_REVIEW_TAGS,
+  NEGATIVE_MARKET_REVIEW_TAGS,
+} from '@/shared/market/market-review-tags'
+
+const input = z.object({
+  toolId: z.string().min(1).max(256),
+  vote: z.enum(['up', 'down']),
+  starRating: z.literal([1, 2, 3, 4, 5]),
+  selectedTags: z.array(z.enum([...POSITIVE_MARKET_REVIEW_TAGS, ...NEGATIVE_MARKET_REVIEW_TAGS])),
+})
 
 export async function GET() {
   const session = await verifySession()
@@ -19,11 +31,11 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const session = await verifySession()
   if (!session?.user) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
-  const body = (await request.json()) as {
-    toolId: string
-    vote: ToolVote
-    starRating: 1 | 2 | 3 | 4 | 5
-    selectedTags: MarketReviewTag[]
+  const parsed = input.safeParse(await request.json().catch(() => null))
+  if (!parsed.success) return NextResponse.json({ message: 'Invalid input' }, { status: 400 })
+  const body = parsed.data
+  if (!(await findToolById(body.toolId))) {
+    return NextResponse.json({ message: 'Tool not found' }, { status: 404 })
   }
   const feedback = await saveMarketFeedback(session.user.id, body)
   return NextResponse.json({

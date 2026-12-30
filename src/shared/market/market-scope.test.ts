@@ -3,9 +3,9 @@ import test from 'node:test'
 
 import {
   buildActivePocketToolIds,
-  resolveCurrentTools,
-  resolveMarketSection,
-  resolveScopedTools,
+  displayCategory,
+  matchesSection,
+  parseSection,
   type MarketToolCardItem,
 } from '@/shared/market/market-scope'
 
@@ -57,44 +57,32 @@ test('buildActivePocketToolIds excludes archived items', () => {
   assert.deepEqual([...ids], ['a'])
 })
 
-test('pocket scope filters to saved tool ids only', () => {
-  const tools = [baseTool('a', 'ai'), baseTool('b', 'development')]
-  const pocketToolIds = new Set(['a'])
-  const scoped = resolveScopedTools({ scope: 'pocket', tools, pocketToolIds })
-  assert.equal(scoped.length, 1)
-  assert.equal(scoped[0]?.id, 'a')
-})
-
-test('category section filters scoped tools in both discover and pocket scope', () => {
-  const tools = [baseTool('a', 'ai'), baseTool('b', 'development')]
-  const pocketToolIds = new Set(['a', 'b'])
-  const scoped = resolveScopedTools({ scope: 'pocket', tools, pocketToolIds })
-
-  assert.equal(resolveCurrentTools({ selectedSection: 'ai', scopedTools: scoped }).length, 1)
+test('market navigation keeps resource zones independent from purposes', () => {
+  const skill = { ...baseTool('s', 'development'), resourceType: 'skill' as const }
+  assert.equal(displayCategory(skill), 'ai')
+  assert.equal(matchesSection(skill, 'research'), false)
+  assert.equal(matchesSection(skill, 'skill'), true)
+  assert.equal(matchesSection(skill, 'ai'), true)
   assert.equal(
-    resolveCurrentTools({ selectedSection: 'development', scopedTools: scoped }).length,
-    1,
+    displayCategory({ ...baseTool('vue', 'development'), resourceType: 'library' }),
+    'frameworks',
   )
+  assert.equal(displayCategory({ ...baseTool('cursor', 'development'), tags: ['AI 编程'] }), 'ai')
+  assert.equal(displayCategory(baseTool('pdf', 'office')), 'productivity')
+  assert.equal(displayCategory(baseTool('reader', 'writing')), 'productivity')
+  assert.equal(parseSection('constructor'), 'all')
+  assert.equal(parseSection('discover_home'), 'all')
+  assert.equal(parseSection(null), 'all')
+  assert.equal(parseSection('pocket'), 'all')
+  assert.equal(parseSection('marketplace'), 'marketplace')
+  assert.equal(parseSection('research'), 'research')
 })
-
-test('resolveMarketSection falls back to first category when selected section invalid', () => {
-  const entries = [['ai', 'AI 助手']] as const
-  assert.equal(
-    resolveMarketSection({
-      selectedSection: 'development',
-      categoryEntries: entries,
-    }),
-    'ai',
-  )
-})
-
-test('resolveMarketSection falls back when pocket section is selected', () => {
-  const entries = [['ai', 'AI 助手']] as const
-  assert.equal(
-    resolveMarketSection({
-      selectedSection: 'pocket',
-      categoryEntries: entries,
-    }),
-    'ai',
-  )
+test('inspiration sites leave design tools and dedicated entries stay out of ordinary results', () => {
+  const example = { ...baseTool('d', 'design'), resourceType: 'inspiration' as const }
+  assert.equal(matchesSection(example, 'design'), false)
+  assert.equal(matchesSection(example, 'all'), true)
+  const dedicated = { ...example, placement: 'inspiration_only' as const }
+  assert.equal(matchesSection(dedicated, 'all'), false)
+  assert.equal(matchesSection(dedicated, 'inspiration'), true)
+  assert.equal(matchesSection({ ...dedicated, status: 'inactive' }, 'inspiration'), false)
 })

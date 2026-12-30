@@ -13,13 +13,14 @@ mock.module('@/components/common/unified-top-bar', {
   namedExports: { UnifiedTopBar: () => null },
 })
 
+mock.module('./_components/profile-library', {
+  namedExports: { ProfileLibrary: () => createElement('h1', null, '我的口袋') },
+})
 const { default: ProfileRoutePage, metadata } = await import('./page')
 
-test('profile route shows a public coming-soon page', () => {
+test('profile renders the personal library in the account center', () => {
   const html = renderToStaticMarkup(createElement(ProfileRoutePage))
-
-  assert.match(html, /<h1[^>]*>待实现<\/h1>/)
-  assert.match(html, /敬请期待/)
-  assert.equal(metadata.title, '个人页待实现 | DoraPocket')
-  assert.equal(metadata.description, '个人页待实现，敬请期待。')
+  assert.match(html, /我的口袋/)
+  assert.doesNotMatch(html, /敬请期待/)
+  assert.equal(metadata.title, '我的口袋 · 个人中心 | DoraPocket')
 })

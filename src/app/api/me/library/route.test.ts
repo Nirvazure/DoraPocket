@@ -8,6 +8,7 @@ const command = mock.fn(async (userId: string) => {
 mock.module('@/server/auth/dal', { namedExports: { verifySession: async () => viewer } })
 mock.module('@/server/repositories/library-repo', {
   namedExports: {
+    countLibrary: async (id: string) => (id === 'owner' ? 94 : 0),
     listLibrary: async (userId: string) => ({ userId, items: [], folders: [] }),
     applyLibraryCommand: command,
     LibraryError: class extends Error {},
@@ -41,4 +42,16 @@ test('library mutation rejects cross-origin writes, stale sessions and injected 
   assert.equal(command.mock.callCount(), 0)
   assert.equal((await POST(request('owner', body))).status, 200)
   assert.equal(command.mock.callCount(), 1)
+})
+
+test('library count is scoped without returning the private list', async () => {
+  viewer = { user: { id: 'owner' } }
+  const count = (id: string) =>
+    GET(
+      new Request('https://example.com/api/me/library?view=count', {
+        headers: { 'x-library-user': id },
+      }),
+    )
+  assert.equal((await count('another')).status, 403)
+  assert.deepEqual(await (await count('owner')).json(), { count: 94 })
 })

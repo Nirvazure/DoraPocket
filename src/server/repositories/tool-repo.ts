@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { prisma } from '@/server/db/prisma'
 import type { Prisma } from '@/generated/prisma/client'
 import { buildToolIndex, type ToolIndexFields } from '@/shared/market/tool-index-content'
-import { assertOwnedToolDeletable } from '@/shared/market/owned-tool-delete'
+import { OwnedToolDeleteError } from '@/shared/market/owned-tool-delete'
 
 export function createImportedToolId(url: string): string {
   const hash = createHash('sha1').update(url.trim().toLowerCase()).digest('hex').slice(0, 14)
@@ -53,10 +53,18 @@ export async function findToolById(toolId: string) {
 }
 
 export async function deleteOwnedTool(userId: string, toolId: string) {
-  const tool = await prisma.tool.findUnique({
-    where: { id: toolId },
-    select: { id: true, createdByUserId: true },
+  // Include the creator and status in the write itself. A stale owner or concurrent
+  // request cannot unlist someone else's tool or run a cascading hard delete.
+  if (!userId) throw new OwnedToolDeleteError('FORBIDDEN')
+  const { count } = await prisma.tool.updateMany({
+    where: { id: toolId, createdByUserId: userId, status: 'active' },
+    data: { status: 'inactive' },
   })
-  assertOwnedToolDeletable({ tool, userId })
-  return prisma.tool.delete({ where: { id: toolId } })
+  if (count === 1) return { id: toolId }
+
+  const visible = await prisma.tool.findUnique({
+    where: { id: toolId, status: 'active' },
+    select: { id: true },
+  })
+  throw new OwnedToolDeleteError(visible ? 'FORBIDDEN' : 'NOT_FOUND')
 }

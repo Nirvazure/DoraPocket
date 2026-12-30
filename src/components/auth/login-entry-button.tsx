@@ -3,8 +3,9 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, LogOut } from 'lucide-react'
+import { ChevronDown, FolderHeart, LogOut } from 'lucide-react'
 import { useAuthSessionQuery } from '@/lib/query/auth-session'
+import { useLibraryCount } from '@/lib/query/library'
 import { cn } from '@/lib/utils'
 
 type LoginEntryButtonProps = {
@@ -23,6 +24,7 @@ export function LoginEntryButton({
   const menuRef = useRef<HTMLDivElement>(null)
   const user = data?.authenticated === true && data && 'user' in data ? (data.user ?? null) : null
 
+  const { data: library } = useLibraryCount(open && user ? user.id : null)
   useEffect(() => {
     if (!open) return
 
@@ -64,8 +66,8 @@ export function LoginEntryButton({
   if (!user) {
     return (
       <Link
-        href="/login"
-        aria-label="我的"
+        href="/login?next=%2Fprofile"
+        aria-label="登录个人中心"
         className={cn('dp-top-profile-pill', active && 'dp-top-profile-pill-active', className)}
       >
         <ProfileAvatar src="/images/assistant-avatar.svg" active={active} />
@@ -101,6 +103,7 @@ export function LoginEntryButton({
         ) : (
           <Link
             href="/profile"
+            title="个人中心 · 我的口袋"
             aria-current={active ? 'page' : undefined}
             className="flex min-w-0 items-center gap-2"
           >
@@ -135,6 +138,19 @@ export function LoginEntryButton({
           role="menu"
           className="absolute right-0 top-[calc(100%+0.5rem)] z-[60] w-44 rounded-[1rem] border border-slate-200 bg-white p-1.5 shadow-[0_18px_50px_rgba(15,23,42,0.14)]"
         >
+          <Link
+            href="/profile"
+            role="menuitem"
+            aria-current={active ? 'page' : undefined}
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 aria-[current=page]:text-sky-700"
+          >
+            <FolderHeart className="size-4" />
+            我的口袋
+            {library && (
+              <span className="ml-auto text-xs tabular-nums text-slate-500">{library.count}</span>
+            )}
+          </Link>
           <a
             href="/api/auth/logout"
             role="menuitem"

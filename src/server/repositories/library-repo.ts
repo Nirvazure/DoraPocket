@@ -1,4 +1,5 @@
 import 'server-only'
+import { publicSiteIcon, personalImage } from '@/server/market/site-icon'
 import { createHash } from 'node:crypto'
 import type { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/server/db/prisma'
@@ -30,6 +31,9 @@ const resourceFields = {
   tags: true,
 } as const
 
+export function countLibrary(userId: string) {
+  return prisma.pocketItem.count({ where: { userId } })
+}
 export async function listLibrary(userId: string): Promise<LibraryData> {
   const [folders, rows] = await prisma.$transaction(
     [
@@ -59,7 +63,8 @@ export async function listLibrary(userId: string): Promise<LibraryData> {
           customDescription: true,
           customIcon: true,
           originalUrl: true,
-          tool: { select: { ...resourceFields, status: true } },
+          originalLogo: true,
+          tool: { select: { ...resourceFields, status: true, iconUrl: true } },
           privateTool: { select: resourceFields },
         },
       }),
@@ -82,6 +87,9 @@ export async function listLibrary(userId: string): Promise<LibraryData> {
         category: normalizeToolCategory(resource?.category ?? 'other'),
         resourceType: normalizeResourceType(resource?.resourceType ?? 'other'),
         tags: resource?.tags ?? [],
+        customIcon: r.customIcon,
+        originalLogo: personalImage(r.originalLogo),
+        iconUrl: r.tool?.status === 'active' ? publicSiteIcon(r.tool.url, r.tool.iconUrl) : null,
         icon: r.customIcon ?? resource?.icon ?? null,
         folderId: r.folderId,
         usageStatus: r.usageStatus === 'using' ? 'using' : 'want',
@@ -168,6 +176,7 @@ export async function applyLibraryCommand(userId: string, input: LibraryCommand)
           data: {
             userId,
             privateToolId: resource.id,
+            customIcon: icon,
             folderId,
             usageStatus,
             personalNote,
@@ -218,10 +227,9 @@ export async function applyLibraryCommand(userId: string, input: LibraryCommand)
       where: { ...where, updatedAt: new Date(input.updatedAt) },
       data: {
         ...personal,
+        customIcon: icon,
         updatedAt: new Date(Math.max(Date.now(), input.updatedAt + 1)),
-        ...(!privateId
-          ? { customName: name, customDescription: description, customIcon: icon }
-          : {}),
+        ...(!privateId ? { customName: name, customDescription: description } : {}),
         ...(privateId && url !== undefined ? { originalUrl: null } : {}),
       },
     })

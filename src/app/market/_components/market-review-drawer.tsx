@@ -1,4 +1,5 @@
 'use client'
+import { MarketDialog } from './market-dialog'
 
 import { useState } from 'react'
 import { Star, ThumbsDown, ThumbsUp, X } from 'lucide-react'
@@ -72,7 +73,7 @@ export function MarketReviewDrawer({ open, tool, onClose, onSubmit }: MarketRevi
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/40 backdrop-blur-sm">
+    <MarketDialog title="评价工具" drawer onClose={onClose}>
       <div className="flex h-full w-full max-w-xl p-3 sm:p-4">
         <DisplayPanel className="ml-auto flex h-full w-full flex-col rounded-[2rem] bg-white p-0 shadow-2xl">
           <div className="flex items-start justify-between gap-3 border-b border-border/60 p-5 sm:p-6">
@@ -90,6 +91,7 @@ export function MarketReviewDrawer({ open, tool, onClose, onSubmit }: MarketRevi
               type="button"
               variant="ghost"
               size="icon"
+              aria-label="关闭"
               className="rounded-full text-muted-foreground hover:bg-slate-100 hover:text-foreground"
               onClick={onClose}
             >
@@ -222,6 +224,6 @@ export function MarketReviewDrawer({ open, tool, onClose, onSubmit }: MarketRevi
           </div>
         </DisplayPanel>
       </div>
-    </div>
+    </MarketDialog>
   )
 }

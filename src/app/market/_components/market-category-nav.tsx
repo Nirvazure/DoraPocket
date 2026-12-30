@@ -1,249 +1,111 @@
 'use client'
-
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { CATEGORY_ICON_MAP } from './market-category-icons'
 import {
-  MarketCategoryIcon,
-  type MarketCategoryKey,
-} from '@/app/market/_components/market-category-icons'
-import { cn } from '@/lib/utils'
-import {
-  DISCOVER_HOME_SECTION_KEY,
-  type MarketDiscoverSectionKey,
+  BROWSE,
+  PURPOSES,
+  ZONES,
+  SECTIONS,
+  sectionKeys,
+  type MarketSectionKey,
 } from '@/shared/market/market-scope'
-
-type DiscoverCategoryKey = Exclude<MarketCategoryKey, 'discover_home' | 'pocket'>
-
-type MarketCategoryNavProps = {
-  navigationEntries: ReadonlyArray<readonly [MarketDiscoverSectionKey, string]>
-  categoryCounts: Record<DiscoverCategoryKey, number>
-  selectedSection: MarketDiscoverSectionKey | 'pocket'
-  collapsed: boolean
-  onToggleCollapsed: () => void
-  onSelect: (key: MarketDiscoverSectionKey) => void
-}
-
-function SectionButton({
-  categoryKey,
-  label,
-  count,
-  active,
-  featured = false,
-  collapsed,
-  showCollapseToggle = false,
-  onToggleCollapsed,
-  onSelect,
-}: {
-  categoryKey: MarketDiscoverSectionKey
-  label: string
-  count: number | null
-  active: boolean
-  featured?: boolean
-  collapsed: boolean
-  showCollapseToggle?: boolean
-  onToggleCollapsed?: () => void
-  onSelect: (key: MarketDiscoverSectionKey) => void
-}) {
-  const content = (
-    <>
-      <span
-        className={cn(
-          collapsed ? 'dp-market-sidebar-icon-wrap-collapsed' : 'dp-market-sidebar-icon-wrap',
-          featured && !collapsed && 'dp-market-sidebar-home-icon',
-        )}
-      >
-        <MarketCategoryIcon category={categoryKey} className="size-4" />
-      </span>
-
-      {!collapsed ? (
-        <>
-          <span className="min-w-0 flex-1 text-left">
-            <span className="block truncate text-[13px] font-bold text-slate-900">{label}</span>
-            <span className="mt-0.5 block truncate text-xs text-slate-500">
-              {featured ? '精选入口' : count != null ? `${count} 个工具` : '浏览入口'}
-            </span>
-          </span>
-          {count != null && !showCollapseToggle ? (
-            <span
-              className={cn('dp-market-sidebar-pill', active && 'dp-market-sidebar-pill-active')}
-            >
-              {count}
-            </span>
-          ) : null}
-        </>
-      ) : null}
-    </>
-  )
-
-  const sectionButton = (
-    <button
-      type="button"
-      aria-label={label}
-      aria-current={active ? 'true' : undefined}
-      title={label}
-      className={cn(
-        collapsed ? 'dp-market-sidebar-icon-btn' : 'dp-market-sidebar-section-btn',
-        featured && !collapsed && 'dp-market-sidebar-home-btn',
-        active && 'dp-market-sidebar-btn-active',
-      )}
-      onClick={() => onSelect(categoryKey)}
-    >
-      {content}
-    </button>
-  )
-
-  if (showCollapseToggle && !collapsed && onToggleCollapsed) {
-    return (
-      <div className="dp-market-sidebar-home-header">
-        <button
-          type="button"
-          aria-label={label}
-          aria-current={active ? 'true' : undefined}
-          title={label}
-          className={cn(
-            'dp-market-sidebar-home-main-card',
-            active && 'dp-market-sidebar-btn-active',
-          )}
-          onClick={() => onSelect(categoryKey)}
-        >
-          {content}
-        </button>
-        <button
-          type="button"
-          aria-label="收起侧栏"
-          className="dp-market-sidebar-home-toggle"
-          onClick={onToggleCollapsed}
-        >
-          <ChevronLeft className="size-4" />
-        </button>
-      </div>
-    )
-  }
-
-  return sectionButton
-}
+import { cn } from '@/lib/utils'
 
 export function MarketCategoryNav({
-  navigationEntries,
-  categoryCounts,
   selectedSection,
-  collapsed,
-  onToggleCollapsed,
+  counts,
   onSelect,
-}: MarketCategoryNavProps) {
-  const homeEntry = navigationEntries.find(([key]) => key === DISCOVER_HOME_SECTION_KEY) ?? null
-  const categoryEntries = navigationEntries.filter(
-    (entry): entry is readonly [DiscoverCategoryKey, string] =>
-      entry[0] !== DISCOVER_HOME_SECTION_KEY,
-  )
-
+}: {
+  selectedSection: MarketSectionKey
+  counts: Partial<Record<MarketSectionKey, number>>
+  onSelect: (key: MarketSectionKey) => void
+}) {
+  const groups = [
+    { title: null, keys: sectionKeys(BROWSE) },
+    { title: '工具分类', keys: sectionKeys(PURPOSES) },
+    { title: '资源专区', keys: sectionKeys(ZONES) },
+  ]
+  const visible = (k: MarketSectionKey) =>
+    k !== 'other' || Boolean(counts.other) || selectedSection === k
   return (
     <>
-      <aside
-        className={cn(
-          'dp-market-sidebar hidden xl:flex xl:self-start',
-          collapsed && 'dp-market-sidebar-collapsed',
-        )}
+      <nav
+        aria-label="道具库导航"
+        className="dp-market-sidebar hidden lg:static lg:flex lg:h-full lg:max-h-none lg:min-h-0"
       >
-        <div className="dp-market-sidebar-scroll">
-          {homeEntry ? (
-            <SectionButton
-              categoryKey={homeEntry[0]}
-              label={homeEntry[1]}
-              count={null}
-              active={selectedSection === homeEntry[0]}
-              featured
-              collapsed={collapsed}
-              showCollapseToggle={!collapsed}
-              onToggleCollapsed={onToggleCollapsed}
-              onSelect={onSelect}
-            />
-          ) : null}
-
-          {collapsed ? (
-            <button
-              type="button"
-              aria-label="展开侧栏"
-              className="dp-market-sidebar-icon-btn dp-market-sidebar-rail-control"
-              onClick={onToggleCollapsed}
+        <div className="relative min-h-0 overflow-y-auto overscroll-contain scroll-pt-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {groups.map(({ title, keys }, i) => (
+            <div
+              key={title ?? 'all'}
+              className={
+                i === 0
+                  ? 'sticky top-0 z-10 rounded-xl bg-slate-50'
+                  : 'mt-1.5 border-t border-slate-200/70 pt-1.5'
+              }
             >
-              <ChevronRight className="size-4" />
-            </button>
-          ) : null}
-
-          {!collapsed ? <div className="dp-market-sidebar-divider" aria-hidden /> : null}
-
-          <div className={cn('mt-3 flex flex-col gap-2', collapsed && 'mt-2')}>
-            {categoryEntries.map(([key, label]) => (
-              <SectionButton
-                key={key}
-                categoryKey={key}
-                label={label}
-                count={categoryCounts[key]}
-                active={selectedSection === key}
-                collapsed={collapsed}
-                onSelect={onSelect}
-              />
-            ))}
-          </div>
-        </div>
-      </aside>
-
-      <div className="space-y-2.5 xl:hidden">
-        <div className="relative">
-          <div
-            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#edf4ff] to-transparent"
-            aria-hidden
-          />
-          <div
-            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#edf4ff] to-transparent"
-            aria-hidden
-          />
-          <div
-            className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            role="navigation"
-            aria-label="工具分类"
-          >
-            {navigationEntries.map(([key, label]) => {
-              const active = selectedSection === key
-              const count = key === DISCOVER_HOME_SECTION_KEY ? null : categoryCounts[key]
-
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  aria-current={active ? 'true' : undefined}
-                  className={cn('dp-market-chip', active && 'dp-market-chip-active')}
-                  onClick={() => onSelect(key)}
-                >
-                  <span
+              {title && (
+                <h2 className="px-3 pb-1.5 pt-1 text-[11px] font-semibold tracking-widest text-slate-500">
+                  {title}
+                </h2>
+              )}
+              {keys.filter(visible).map((k) => {
+                const Glyph = CATEGORY_ICON_MAP[k],
+                  active = k === selectedSection
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    title={SECTIONS[k]}
+                    aria-label={SECTIONS[k]}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => onSelect(k)}
                     className={cn(
-                      'flex size-7 items-center justify-center rounded-full',
+                      'flex h-[clamp(1.75rem,calc((100dvh-18rem)/16),2.5rem)] w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] transition-colors focus-visible:outline-offset-[-3px]',
                       active
-                        ? 'bg-primary-foreground/15 text-primary-foreground'
-                        : 'bg-slate-100 text-slate-600',
+                        ? 'bg-sky-100 font-semibold text-sky-800'
+                        : 'font-medium text-slate-700 hover:bg-white/90 hover:text-sky-800',
                     )}
                   >
-                    <MarketCategoryIcon category={key} className="size-3.5" />
-                  </span>
-                  <span>{label}</span>
-                  {count != null ? (
-                    <span
-                      className={cn(
-                        'rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums',
-                        active
-                          ? 'bg-primary-foreground/15 text-primary-foreground'
-                          : 'bg-slate-100 text-muted-foreground',
-                      )}
-                    >
-                      {count}
-                    </span>
-                  ) : null}
-                </button>
-              )
-            })}
-          </div>
+                    <Glyph strokeWidth={1.75} className="size-[17px] shrink-0" />
+                    <span className="flex-1">{SECTIONS[k]}</span>
+                    {counts[k] != null && (
+                      <span
+                        className={cn(
+                          'text-xs tabular-nums',
+                          active ? 'text-sky-700' : 'text-slate-500',
+                        )}
+                      >
+                        {counts[k]}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          ))}
         </div>
-      </div>
+      </nav>
+      <nav
+        className="flex min-w-0 items-center gap-2 overflow-x-auto pb-1 lg:hidden"
+        aria-label="工具分类"
+      >
+        {groups
+          .flatMap((g) => g.keys)
+          .filter(visible)
+          .map((k) => (
+            <button
+              type="button"
+              key={k}
+              className={cn(
+                'dp-market-chip shrink-0',
+                selectedSection === k && 'dp-market-chip-active',
+              )}
+              aria-current={selectedSection === k ? 'page' : undefined}
+              onClick={() => onSelect(k)}
+            >
+              {SECTIONS[k]} {counts[k]}
+            </button>
+          ))}
+      </nav>
     </>
   )
 }

@@ -10,7 +10,7 @@ const MIN_QUERY_LENGTH = 2
 
 export function normalizeMarketSearchQuery(raw: string): string | null {
   const query = raw.trim()
-  if (query.length < MIN_QUERY_LENGTH) return null
+  if (query.length < MIN_QUERY_LENGTH && !/\p{Script=Han}/u.test(query)) return null
   return query
 }
 

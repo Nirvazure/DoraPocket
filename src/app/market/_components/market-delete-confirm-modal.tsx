@@ -1,4 +1,5 @@
 'use client'
+import { MarketDialog } from './market-dialog'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -29,8 +30,8 @@ export function MarketDeleteConfirmModal({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 px-4 backdrop-blur-sm">
-      <DisplayPanel className="w-full max-w-md rounded-[2rem] bg-white p-5 shadow-2xl">
+    <MarketDialog title="下架工具" pending={pending} onClose={onClose}>
+      <DisplayPanel className="mx-auto w-full max-w-md rounded-[2rem] bg-white p-5 shadow-2xl">
         <DisplayPanelHeader className="p-0">
           <DisplayPanelTitle className="text-2xl">
             {PAGE_COPY.market.deleteOwnedAction}
@@ -74,6 +75,6 @@ export function MarketDeleteConfirmModal({
           </Button>
         </div>
       </DisplayPanel>
-    </div>
+    </MarketDialog>
   )
 }

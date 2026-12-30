@@ -4,8 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/query-keys'
 import { libraryCommandSchema, type LibraryCommand, type LibraryData } from '@/shared/user/library'
 
-async function request<T>(userId: string, init: RequestInit): Promise<T> {
-  const response = await fetch('/api/me/library', {
+async function request<T>(userId: string, init: RequestInit, countOnly = false): Promise<T> {
+  const response = await fetch(countOnly ? '/api/me/library?view=count' : '/api/me/library', {
     ...init,
     cache: 'no-store',
     headers: { 'X-Library-User': userId, 'Content-Type': 'application/json' },
@@ -17,6 +17,14 @@ async function request<T>(userId: string, init: RequestInit): Promise<T> {
   return response.json()
 }
 
+export function useLibraryCount(userId: string | null) {
+  return useQuery({
+    queryKey: [...queryKeys.pocket.library(userId ?? ''), 'count'],
+    enabled: !!userId,
+    gcTime: 0,
+    queryFn: ({ signal }) => request<{ count: number }>(userId ?? '', { signal }, true),
+  })
+}
 export function useLibrary(userId: string) {
   const client = useQueryClient()
   const key = queryKeys.pocket.library(userId)

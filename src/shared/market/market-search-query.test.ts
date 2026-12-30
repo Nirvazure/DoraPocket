@@ -10,6 +10,7 @@ test('normalizeMarketSearchQuery trims and rejects short queries', () => {
   assert.equal(normalizeMarketSearchQuery(''), null)
   assert.equal(normalizeMarketSearchQuery('  '), null)
   assert.equal(normalizeMarketSearchQuery('a'), null)
+  assert.equal(normalizeMarketSearchQuery(' 图 '), '图')
   assert.equal(normalizeMarketSearchQuery('  ab '), 'ab')
 })
 

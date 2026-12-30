@@ -39,7 +39,7 @@ function ItemFields({
   folders: Folder[]
   folder?: string
 }) {
-  const [icon, setIcon] = useState(item?.icon ?? '')
+  const [icon, setIcon] = useState(item?.customIcon ?? '')
   const [url, setUrl] = useState(item?.url ?? '')
   const [type, setType] = useState<string | undefined>(item?.resourceType)
   const resourceType = type ?? guessResourceType(url)
@@ -119,7 +119,7 @@ function ItemFields({
           defaultValue={item?.folderId ?? folder ?? ''}
           className={fieldClass}
         >
-          <option value="">未归档</option>
+          <option value="">未分组</option>
           {folders.map((f) => (
             <option key={f.id} value={f.id}>
               {f.name}
@@ -157,7 +157,9 @@ function ItemFields({
         图标
         <div className="flex items-center gap-2">
           <ResourceIcon
-            icon={icon || null}
+            icon={icon || item?.icon}
+            iconUrl={!icon ? item?.iconUrl : null}
+            originalLogo={!icon ? item?.originalLogo : null}
             resourceType={resourceType}
             className="size-5 shrink-0"
           />
@@ -167,8 +169,10 @@ function ItemFields({
             value={icon}
             onChange={(e) => setIcon(e.target.value)}
           >
-            <option value="">默认</option>
-            {icon && !iconOptions[icon] && <option value={icon}>原图标</option>}
+            <option value="">
+              {item?.originalLogo ? '原收藏图标' : item?.iconUrl ? '网站图标' : '按类型显示'}
+            </option>
+            {icon && !iconOptions[icon] && <option value={icon}>自选图标</option>}
             {Object.entries(iconOptions).map(([key, label]) => (
               <option key={key} value={key}>
                 {label}
@@ -237,7 +241,7 @@ function toCommand(dialog: LibraryDialog, form: FormData): LibraryCommand {
         name: name === item.name ? undefined : name,
         description:
           userFields.description === item.description ? undefined : userFields.description,
-        icon: userFields.icon === item.icon ? undefined : userFields.icon,
+        icon: userFields.icon === (item.customIcon ?? null) ? undefined : userFields.icon,
       }
     : fields
   return { action: 'update', id: item.id, updatedAt: item.updatedAt, patch }
@@ -339,7 +343,7 @@ export function LibraryEditor({
             {confirm === 'discard'
               ? '未保存的更改将丢失。'
               : folderMode
-                ? '删除后，文件夹里的收藏会移到未归档。'
+                ? '删除后，文件夹里的收藏会移到未分组。'
                 : '将从你的口袋移除「' + current?.name + '」及其私人记录，此操作无法撤销。'}
           </p>
         )}

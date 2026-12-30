@@ -368,129 +368,15 @@
 
   /* 道具库侧栏分类导航 */
   .dp-market-sidebar {
-    @apply relative flex min-h-0 w-full flex-col overflow-hidden rounded-[2rem] border border-white/85 p-3 backdrop-blur-xl xl:sticky xl:top-6 xl:h-[calc(100dvh-9rem)] xl:min-h-[42rem];
-    background-image: linear-gradient(
-      180deg,
-      hsl(0 0% 100% / 0.95) 0%,
-      hsl(201 53% 98% / 0.92) 42%,
-      hsl(202 58% 96% / 0.88) 100%
-    );
-    box-shadow:
-      0 22px 48px -24px rgba(15, 23, 42, 0.18),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  }
-
-  .dp-market-sidebar::before,
-  .dp-market-content-shell::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: linear-gradient(180deg, hsl(var(--primary) / 0.07) 0%, transparent 38%);
-  }
-
-  .dp-market-sidebar-collapsed {
-    @apply px-2.5 py-3 xl:w-[5.2rem];
-  }
-
-  .dp-market-sidebar-icon-btn {
-    @apply relative inline-flex size-11 items-center justify-center rounded-[1.2rem] border border-white/90 bg-white/80 text-slate-700 shadow-[0_10px_24px_-16px_rgba(15,23,42,0.18)] backdrop-blur-md transition-[border-color,box-shadow,transform,color] duration-200;
-  }
-
-  .dp-market-sidebar-icon-btn:hover,
-  .dp-market-sidebar-section-btn:hover,
-  .dp-market-sidebar-home-btn:hover {
-    @apply border-primary/20 text-primary shadow-[0_14px_28px_-16px_hsl(var(--primary)/0.22)];
-    transform: translateY(-1px);
-  }
-
-  .dp-market-sidebar-btn-active {
-    background-image: linear-gradient(
-      145deg,
-      hsl(var(--primary) / 0.14) 0%,
-      hsl(0 0% 100% / 0.96) 100%
-    );
-    border-color: hsl(var(--primary) / 0.24);
-    color: hsl(var(--primary));
-  }
-
-  .dp-market-sidebar-scroll {
-    @apply relative z-[1] flex min-h-0 flex-1 flex-col overflow-hidden;
-  }
-
-  .dp-market-sidebar-home-header {
-    @apply relative w-full;
-  }
-
-  .dp-market-sidebar-home-main-card {
-    @apply relative z-[1] flex w-full min-w-0 items-center gap-3 rounded-[1.5rem] border border-white/85 bg-white/80 p-3 pr-14 text-left shadow-[0_12px_30px_-18px_rgba(15,23,42,0.18)] backdrop-blur-xl transition-[border-color,box-shadow,transform] duration-200;
-  }
-
-  .dp-market-sidebar-home-main-card:hover {
-    @apply border-primary/20 shadow-[0_18px_34px_-18px_hsl(var(--primary)/0.24)];
-    transform: translateY(-1px);
-  }
-
-  .dp-market-sidebar-home-toggle {
-    @apply absolute right-3 top-1/2 z-[2] inline-flex size-10 shrink-0 -translate-y-1/2 items-center justify-center rounded-[1rem] border border-white/85 bg-white/80 text-slate-600 shadow-[0_10px_24px_-16px_rgba(15,23,42,0.18)] backdrop-blur-md transition-[border-color,box-shadow,color,background-color] duration-200;
-  }
-
-  .dp-market-sidebar-home-toggle:hover {
-    @apply border-primary/20 bg-white/90 text-primary shadow-[0_14px_28px_-16px_hsl(var(--primary)/0.22)];
-  }
-
-  .dp-market-sidebar-divider {
-    @apply my-3 border-t border-white/70;
-  }
-
-  .dp-market-sidebar-home-btn {
-    @apply relative z-[1] flex w-full items-center gap-3 rounded-[1.5rem] border border-white/85 bg-white/80 p-3 text-left shadow-[0_12px_30px_-18px_rgba(15,23,42,0.18)] backdrop-blur-xl transition-[border-color,box-shadow,transform] duration-200;
-  }
-
-  .dp-market-sidebar-section-btn {
-    @apply relative z-[1] flex w-full items-center gap-3 rounded-[1.35rem] border border-white/80 bg-white/75 p-3 text-left shadow-[0_8px_22px_-16px_rgba(15,23,42,0.16)] backdrop-blur-md transition-[border-color,box-shadow,transform] duration-200;
-  }
-
-  .dp-market-sidebar-icon-wrap {
-    @apply flex size-9 shrink-0 items-center justify-center rounded-[1rem] border border-white/90 bg-white text-slate-700 shadow-sm;
-  }
-
-  .dp-market-sidebar-icon-wrap-collapsed {
-    @apply flex size-9 items-center justify-center rounded-[0.95rem];
-  }
-
-  .dp-market-sidebar-home-icon {
-    @apply size-12 rounded-[1.15rem];
-  }
-
-  .dp-market-sidebar-rail-control {
-    @apply mt-2 self-start;
-  }
-
-  .dp-market-sidebar-rail-control:hover {
-    @apply border-primary/20 text-primary shadow-[0_14px_28px_-16px_hsl(var(--primary)/0.22)];
-    transform: translateY(-1px);
-  }
-
-  .dp-market-sidebar-pill {
-    @apply shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold tabular-nums text-slate-500;
-  }
-
-  .dp-market-sidebar-pill-active {
-    @apply bg-primary/10 text-primary;
+    @apply sticky top-0 max-h-[calc(100dvh-9rem)] min-w-0 flex-col self-start rounded-3xl border border-white/85 bg-white/75 p-2.5 shadow-sm backdrop-blur-xl;
   }
 
   .dp-market-workbench {
-    @apply grid min-h-0 w-full gap-4 xl:grid-cols-[18.5rem_minmax(0,1fr)] xl:items-start;
-  }
-
-  .dp-market-workbench-collapsed {
-    @apply xl:grid-cols-[5.4rem_minmax(0,1fr)];
+    @apply grid min-h-0 w-full min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[224px_minmax(0,1fr)];
   }
 
   .dp-market-content-shell {
-    @apply relative grid min-h-0 w-full content-start items-start gap-4 rounded-[2rem] border border-white/80 p-3.5 backdrop-blur-2xl sm:p-4;
+    @apply relative grid min-w-0 grid-cols-[minmax(0,1fr)] min-h-0 w-full content-start items-start gap-4 rounded-[2rem] border border-white/80 p-3.5 backdrop-blur-2xl sm:p-4;
     grid-template-rows: auto minmax(0, 1fr);
     background-image: linear-gradient(
       180deg,

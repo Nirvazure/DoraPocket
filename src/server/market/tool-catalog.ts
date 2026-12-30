@@ -1,4 +1,5 @@
 import 'server-only'
+import { publicSiteIcon } from './site-icon'
 
 import type { ToolModel as DbTool } from '../../generated/prisma/models/Tool'
 import { normalizeToolCategory } from '@/shared/market/tool-labels'
@@ -25,7 +26,7 @@ export function mapDbToolToToolItem(tool: CatalogTool, viewerUserId?: string | n
     placement: tool.placement === 'inspiration_only' ? 'inspiration_only' : 'standard',
     icon: tool.icon,
     tags: tool.tags,
-    iconUrl: tool.iconUrl,
+    iconUrl: publicSiteIcon(tool.url, tool.iconUrl),
     status: tool.status as ToolItem['status'],
     pricingModel: tool.pricingModel as ToolItem['pricingModel'],
     requiresAuth: tool.requiresAuth,
