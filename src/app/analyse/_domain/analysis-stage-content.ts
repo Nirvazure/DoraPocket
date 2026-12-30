@@ -33,13 +33,14 @@ export function isInputLockedFlow(flow: AnalysisFlow): boolean {
   return flow.phase === 'analyzing'
 }
 
-/** 顶栏 Step 1/2/3：Step 2 只确认理解；推荐生成与等待态都归到 Step 3。 */
+/** 确认理解和补充需求使用第 2 步的输入框，推荐等待与结果使用第 3 步。 */
 export function resolveCurrentStep(
   flow: AnalysisFlow,
   hasPrompt: boolean,
   hasResult: boolean,
 ): number {
   if (!hasPrompt) return 1
+  if (isClarificationActive(flow)) return 2
   if (flow.phase === 'idle') return hasResult ? 3 : 2
   return 3
 }

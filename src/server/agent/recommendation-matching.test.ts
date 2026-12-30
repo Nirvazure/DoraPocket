@@ -24,7 +24,9 @@ const matches: ToolMatch[] = ['Tauri', 'Sniffnet', 'Search'].map((name) => ({
   sourceLabel: 'market',
 }))
 
-const recall = mock.fn(async () => ({ matches, recallSummary: null }))
+const recall = mock.fn<(query: string) => Promise<{ matches: ToolMatch[]; recallSummary: null }>>(
+  async () => ({ matches, recallSummary: null }),
+)
 const invokeModel =
   mock.fn<(input: string, systemPrompt: string, temperature: number) => Promise<string>>()
 mock.module(new URL('../retrieval/tool-recall.ts', import.meta.url).href, {
@@ -239,6 +241,30 @@ test('clarification retains the original cloud task and mandatory conditions at 
   const done = events.at(-1)
   assert.ok(done?.type === 'done')
   assert.equal(done.text, '当前库中未找到达到 90% 匹配度的工具。')
+})
+
+test('recall and ranking receive the same corrected task, without options from questions', async () => {
+  const anchorPrompt = '推荐一个 AI 工具，免费优先'
+  const first = await Array.fromAsync(streamPocketGraph(anchorPrompt, createEmptyMarketContext()))
+  assert.ok(first.some((event) => event.type === 'clarify'))
+  assert.equal(recall.mock.callCount(), 0)
+  assert.equal(invokeModel.mock.callCount(), 0)
+  await Array.fromAsync(
+    streamPocketGraph('改成可接受订阅，压缩 PDF', createEmptyMarketContext(), 'standard', {
+      sessionTurn: 2,
+      anchorPrompt,
+      priorMessages: [
+        { role: 'user', content: anchorPrompt },
+        { role: 'assistant', content: '给你推荐移动端绘画工具吗？' },
+      ],
+    }),
+  )
+  assert.equal(recall.mock.callCount(), 1)
+  const query = recall.mock.calls[0].arguments[0]
+  assert.match(query, /可接受订阅/)
+  assert.match(query, /压缩 PDF/)
+  assert.doesNotMatch(query, /免费|移动端|绘画/)
+  assert.ok(invokeModel.mock.calls[0].arguments[0].includes(query))
 })
 
 test('mixed mode applies the same 90 point threshold to external candidates without bonus scores', async () => {

@@ -198,7 +198,7 @@ export function useAnalysisSession({
       const priorClarification = useStore.getState().clarificationSession
       const request = resolveAgentTurnRequest({ text, options, priorClarification })
       if (!request) return
-      const { safeText, isContinuation, session, requestMessage } = request
+      const { safeText, skipClarify, isContinuation, session, requestMessage } = request
       const recommendationMode = isContinuation
         ? recommendationModeRef.current
         : (options?.recommendationMode ?? DEFAULT_RECOMMENDATION_MODE)
@@ -261,7 +261,7 @@ export function useAnalysisSession({
         recommendationCoverStartedRef.current = false
         clarifyQuickRepliesRef.current = []
         skipCoverRef.current =
-          isContinuation && priorClarification?.status === 'clarifying' && !options?.skipClarify
+          isContinuation && priorClarification?.status === 'clarifying' && !skipClarify
         setLastSpeechError('')
         setBotResponse('')
         setAppState('thinking')
@@ -269,15 +269,15 @@ export function useAnalysisSession({
         if (!isContinuation) {
           latestUserPromptRef.current = session.anchorPrompt
           setCurrentPrompt(options?.displayPrompt?.trim() || session.anchorPrompt)
-          setClarificationSession(session)
         }
+        setClarificationSession({ ...session, status: 'thinking' })
 
         const reply = await askQwen(requestMessage, {
           signal,
           sessionTurn: session.turn,
           anchorPrompt: session.anchorPrompt,
           priorMessages: session.messages,
-          skipClarify: options?.skipClarify,
+          skipClarify,
           explanationMode,
           recommendationMode,
           recommendationPreferences,
@@ -314,6 +314,9 @@ export function useAnalysisSession({
           return
         }
 
+        if (isContinuation && reply.uiPayload?.taskFrame.goal) {
+          latestUserPromptRef.current = reply.uiPayload.taskFrame.goal
+        }
         setClarificationSession(null)
         skipCoverRef.current = false
         await handleReplySuccess(reply)

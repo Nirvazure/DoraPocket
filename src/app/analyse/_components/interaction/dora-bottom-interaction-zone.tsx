@@ -109,7 +109,7 @@ export function DoraBottomInteractionZone({
   const showDiggingBar = analysisFlow.phase === 'analyzing' && !isClarificationActive(analysisFlow)
 
   return (
-    <div className="shrink-0 max-h-[min(38vh,240px)] overflow-hidden border-t border-white/60 bg-white/78 backdrop-blur-md">
+    <div className="shrink-0 max-h-[min(38vh,240px)] overflow-y-auto border-t border-white/60 bg-white/78 backdrop-blur-md">
       {showDialoguePeek ? (
         <DialoguePeek
           messages={dialogueMessages}

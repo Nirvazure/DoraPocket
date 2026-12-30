@@ -49,7 +49,7 @@ export type MarketSubmission = {
   description: string
   tags: string[]
   submittedAt: number
-  status: 'review' | 'listed' | 'duplicate'
+  status: 'review' | 'listed' | 'duplicate' | 'rejected'
   duplicateSimilarity?: number | null
 }
 

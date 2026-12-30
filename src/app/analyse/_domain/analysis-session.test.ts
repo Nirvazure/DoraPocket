@@ -67,6 +67,11 @@ test('resolveAgentTurnRequest uses skip text for empty skipped clarification', (
   assert.equal(request.isContinuation, true)
   assert.equal(request.session, prior)
   assert.equal(request.requestMessage, '跳过')
+  assert.equal(request.skipClarify, true)
+  assert.equal(
+    resolveAgentTurnRequest({ text: '跳过', priorClarification: prior })?.skipClarify,
+    true,
+  )
 })
 
 test('resolveAgentTurnRequest creates a session when continuation is requested without prior session', () => {

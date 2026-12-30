@@ -24,17 +24,17 @@ import {
 } from '@/server/agent/ui-payload'
 import { chunkResponseText } from '@/server/agent/stream'
 import { buildDiscoveryResponsePrompt } from '@/server/agent/prompts'
-import { buildTaskFrame } from '@/server/agent/task-frame'
+import { resolveConversationTask } from '@/server/agent/task-frame'
 
 type SelectedTool = { toolId: string } | null
 
-async function classifyTask(
+async function rankTask(
   message: string,
+  taskFrame: AgentUiPayload['taskFrame'],
   marketContext: MarketContext,
   recommendationMode: RecommendationMode,
   recommendationPreferences: RecommendationPreferences,
 ) {
-  const taskFrame = buildTaskFrame(message)
   const {
     candidates,
     topTool,
@@ -82,18 +82,6 @@ export type ClarificationGraphInput = {
   skipClarify?: boolean
 }
 
-function resolveTaskContext(message: string, input?: ClarificationGraphInput): string {
-  if (!input || (input.sessionTurn === 1 && input.priorMessages.length === 0)) return message
-  const latestMessage = input.skipClarify && message === '跳过' ? '' : message
-  return [
-    input.anchorPrompt,
-    `澄清对话（用户补充是需求，助手提问只作上下文）：${JSON.stringify(input.priorMessages)}`,
-    latestMessage ? `用户最新补充：${latestMessage}` : '',
-  ]
-    .filter(Boolean)
-    .join('\n')
-}
-
 export type PocketStreamEvent =
   | { type: 'progress'; stage: ProgressStage }
   | {
@@ -128,17 +116,9 @@ export async function* streamPocketGraph(
 
   yield { type: 'progress', stage: 'understanding' }
 
-  const { selectedTool, uiPayload: classifiedUi } = await classifyTask(
-    resolveTaskContext(message, clarificationInput),
-    marketContext,
-    normalizedRecommendationMode,
-    normalizedRecommendationPreferences,
-  )
-  const { missingInputs } = classifiedUi.taskFrame
-
+  const { taskFrame, query } = resolveConversationTask(message, clarificationInput)
+  const { missingInputs } = taskFrame
   yield { type: 'progress', stage: 'constraining' }
-  yield { type: 'progress', stage: 'recalling' }
-  yield { type: 'progress', stage: 'ranking' }
 
   const outcome = resolveClarifyOutcome({
     missingInputs,
@@ -150,6 +130,17 @@ export async function* streamPocketGraph(
   if (outcome === 'clarifying') {
     const question = buildClarifyQuestion(missingInputs, explanationMode)
     const quickReplies = resolveQuickReplies(missingInputs)
+    const selectedTool = null
+    const classifiedUi = buildAgentUiPayload(
+      taskFrame,
+      null,
+      [],
+      question,
+      marketContext,
+      null,
+      null,
+      normalizedRecommendationMode,
+    )
     yield { type: 'progress', stage: 'clarifying' }
     yield { type: 'clarify', question, missingInputs, quickReplies }
     yield { type: 'meta', selected_tool: selectedTool, ui_payload: classifiedUi }
@@ -163,6 +154,15 @@ export async function* streamPocketGraph(
     return
   }
 
+  yield { type: 'progress', stage: 'recalling' }
+  yield { type: 'progress', stage: 'ranking' }
+  const { selectedTool, uiPayload: classifiedUi } = await rankTask(
+    query,
+    taskFrame,
+    marketContext,
+    normalizedRecommendationMode,
+    normalizedRecommendationPreferences,
+  )
   const uiPayload: AgentUiPayload = {
     ...classifiedUi,
     confidenceLevel: outcome === 'exhausted' || skipClarify ? 'low' : 'normal',
@@ -174,7 +174,7 @@ export async function* streamPocketGraph(
     text = uiPayload.selectionReason
   } else {
     const promptInput = buildDiscoveryResponsePrompt({
-      message,
+      message: query,
       uiPayload,
       explanationMode,
     })

@@ -7,12 +7,10 @@ export function ClarificationActionRow({
   quickReplies,
   onQuickReply,
 }: ClarificationActionRowProps) {
-  if (quickReplies.length === 0) return null
-
   return (
     <div className="space-y-2 px-3 pb-2">
       <div className="flex flex-wrap items-center gap-2">
-        {quickReplies.map((reply) => (
+        {[...quickReplies, '跳过'].map((reply) => (
           <button
             key={reply}
             type="button"

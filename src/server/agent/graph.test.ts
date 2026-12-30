@@ -4,6 +4,9 @@ import type { AgentCandidate, MarketContext } from '@/shared/market/market-types
 import type { ToolItem } from '@/shared/market/tool-registry'
 import * as payloadHelpers from '@/server/agent/ui-payload'
 import type { PocketStreamEvent } from '@/server/agent/graph'
+import { composeStarterPrompt } from '@/shared/discovery/starter-intake'
+import { resolveAgentTurnRequest } from '@/app/analyse/_domain/analysis-session'
+import { appendClarificationTurn } from '@/shared/discovery/clarification-session'
 
 const marketContext: MarketContext = {
   savedItems: [],
@@ -182,8 +185,6 @@ test('clarification emits its question and metadata without generating a respons
   assert.deepEqual(sequence(events), [
     'understanding',
     'constraining',
-    'recalling',
-    'ranking',
     'clarifying',
     'clarify',
     'meta',
@@ -192,11 +193,117 @@ test('clarification emits its question and metadata without generating a respons
   const clarify = events.find((event) => event.type === 'clarify')
   assert.ok(clarify?.type === 'clarify')
   assert.equal(clarify.question, '这次具体想完成什么任务或产出？')
+  assert.ok(!clarify.quickReplies.includes('免费优先'))
   assert.deepEqual(clarify.missingInputs, ['使用场景', '预算偏好', '注册偏好'])
   assert.equal(invokeModel.mock.callCount(), 0)
   const done = events.at(-1)
   assert.ok(done?.type === 'done')
   assert.equal(done.text, clarify.question)
+  assert.equal(rank.mock.callCount(), 0)
+  assert.deepEqual(done.ui_payload.candidates, [])
+  assert.equal(done.selected_tool, null)
+  assert.equal(done.ui_payload.recallSummary, null)
+})
+
+for (const anchorPrompt of [
+  '推荐一个 AI 工具',
+  composeStarterPrompt({
+    roleId: 'developer',
+    customTask: '推荐一个 AI 工具',
+    outcomeId: null,
+    constraintIds: [],
+  }),
+]) {
+  test(`clarification resumes with a concrete task from ${anchorPrompt.slice(0, 10)}`, async () => {
+    const request = resolveAgentTurnRequest({ text: anchorPrompt, priorClarification: null })
+    assert.ok(request)
+    const first = (await collect(request.requestMessage, marketContext)).at(-1)
+    assert.ok(first?.type === 'done' && first.clarificationStatus === 'clarifying')
+    assert.equal(rank.mock.callCount(), 0)
+    const session = appendClarificationTurn(request.session, {
+      user: anchorPrompt,
+      assistant: first.text,
+    })
+    const next = resolveAgentTurnRequest({
+      text: '我要压缩 PDF，免费，免注册',
+      priorClarification: { ...session, status: 'clarifying' },
+    })
+    assert.ok(next)
+    assert.equal(next.session.turn, 2)
+    const events = await collect(next.requestMessage, marketContext, 'standard', {
+      sessionTurn: next.session.turn,
+      anchorPrompt,
+      priorMessages: next.session.messages,
+    })
+    const done = events.at(-1)
+    assert.ok(done?.type === 'done' && done.clarificationStatus === 'ready')
+    assert.equal(done.ui_payload.confidenceLevel, 'normal')
+    assert.equal(rank.mock.callCount(), 1)
+    const [query, , frame] = rank.mock.calls[0].arguments
+    assert.ok(frame)
+    assert.deepEqual(frame.missingInputs, [])
+    assert.match(frame.scenario ?? '', /压缩 PDF/)
+    assert.equal(frame.budgetPreference, 'free_first')
+    assert.equal(frame.authPreference, 'no_signup')
+    assert.doesNotMatch(query, /这次具体|推荐一个 AI 工具|【冷启动】/)
+    assert.ok(invokeModel.mock.calls[0].arguments[0].includes(query))
+  })
+}
+
+test('a preference alone leaves the scene unresolved and never ranks assistant options', async () => {
+  const events = await collect('免费优先', marketContext, 'standard', {
+    sessionTurn: 2,
+    anchorPrompt: '推荐一个 AI 工具',
+    priorMessages: [
+      { role: 'assistant', content: '做海报还是压缩 PDF？可以注册吗？需要 API 吗？' },
+    ],
+  })
+  const done = events.at(-1)
+  assert.ok(done?.type === 'done' && done.clarificationStatus === 'clarifying')
+  assert.deepEqual(done.ui_payload.taskFrame.missingInputs, ['使用场景', '注册偏好'])
+  assert.equal(done.ui_payload.taskFrame.platformPreference, null)
+  assert.equal(rank.mock.callCount(), 0)
+  assert.equal(invokeModel.mock.callCount(), 0)
+})
+
+test('the last explicit preference wins across turns in both ranking and explanation', async () => {
+  const anchorPrompt =
+    '【冷启动】\n身份：开发\n约束：免费优先、免注册优先、要附来源、需要 API、无广告优先\n任务：推荐一个 AI 工具'
+  const events = await collect(
+    '改为可接受订阅，可以注册，不需要引用，网页端，压缩 PDF',
+    marketContext,
+    'standard',
+    {
+      sessionTurn: 3,
+      anchorPrompt,
+      priorMessages: [
+        { role: 'user', content: anchorPrompt },
+        { role: 'assistant', content: '要移动端吗？' },
+        { role: 'user', content: '中文优先' },
+        { role: 'assistant', content: '要做海报吗？' },
+      ],
+    },
+  )
+  const done = events.at(-1)
+  assert.ok(done?.type === 'done' && done.clarificationStatus === 'ready')
+  const frame = done.ui_payload.taskFrame
+  assert.equal(frame.budgetPreference, 'subscription_ok')
+  assert.equal(frame.authPreference, 'signup_ok')
+  assert.equal(frame.evidenceRequirement, 'not_required')
+  assert.equal(frame.platformPreference, 'web')
+  assert.equal(frame.languagePreference, 'chinese')
+  assert.equal(frame.role, '开发')
+  assert.ok(frame.constraints.includes('无广告优先'))
+  for (const text of [
+    JSON.stringify(frame),
+    rank.mock.calls[0].arguments[0],
+    invokeModel.mock.calls[0].arguments[0],
+  ]) {
+    assert.doesNotMatch(text, /免费优先|免注册|要附来源|需要 API|移动端|海报/)
+    assert.match(text, /压缩 PDF/)
+    assert.match(text, /中文/)
+    assert.match(text, /可接受订阅/)
+  }
 })
 
 for (const [name, sessionTurn, skipClarify, mode, status] of [
@@ -205,10 +312,10 @@ for (const [name, sessionTurn, skipClarify, mode, status] of [
   ['exhaust brief turns', 2, false, 'brief', 'exhausted'],
 ] as const) {
   test(`${name} generates a low-confidence recommendation`, async () => {
-    const events = await collect('帮我推荐一个 AI 工具', marketContext, mode, {
+    const events = await collect(skipClarify ? '跳过' : '免费优先', marketContext, mode, {
       sessionTurn,
       skipClarify,
-      anchorPrompt: '原始任务',
+      anchorPrompt: '帮我推荐一个 AI 工具',
       priorMessages: [{ role: 'assistant', content: '上一轮问题' }],
     })
     const done = events.at(-1)
@@ -219,8 +326,9 @@ for (const [name, sessionTurn, skipClarify, mode, status] of [
       events.some((event) => event.type === 'clarify'),
       false,
     )
-    assert.match(rank.mock.calls[0].arguments[0], /原始任务/)
-    assert.match(rank.mock.calls[0].arguments[0], /用户最新补充：帮我推荐一个 AI 工具/)
+    assert.match(rank.mock.calls[0].arguments[0], /帮我推荐一个 AI 工具/)
+    assert.doesNotMatch(rank.mock.calls[0].arguments[0], /上一轮问题|跳过/)
+    if (!skipClarify) assert.match(rank.mock.calls[0].arguments[0], /免费优先/)
     if (mode === 'brief')
       assert.match(invokeModel.mock.calls[0].arguments[0], /解释风格：更短、更直接/)
   })
@@ -278,12 +386,15 @@ test('external suggestions remain unselected and preserve the prompt boundary', 
   assert.match(invokeModel.mock.calls[0].arguments[0], /边界：当前不在 Tool Hub/)
 })
 
-test('classification rejection propagates after understanding, with no misleading done', async () => {
+test('ranking rejection propagates after ranking progress, with no misleading done', async () => {
   rank.mock.mockImplementation(async () => {
     throw new Error('ranking unavailable')
   })
   const stream = streamPocketGraph('压缩 PDF', marketContext)
   assert.deepEqual((await stream.next()).value, { type: 'progress', stage: 'understanding' })
+  for (const stage of ['constraining', 'recalling', 'ranking']) {
+    assert.deepEqual((await stream.next()).value, { type: 'progress', stage })
+  }
   await assert.rejects(stream.next(), /ranking unavailable/)
   assert.equal(invokeModel.mock.callCount(), 0)
 })

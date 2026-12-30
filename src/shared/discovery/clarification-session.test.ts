@@ -36,3 +36,17 @@ test('canContinueClarify is false at turn 3', () => {
   }
   assert.equal(canContinueClarify(session, false), false)
 })
+
+test('each follow-up question advances the next request, including the first one', () => {
+  const first = createClarificationSession('推荐一个 AI 工具')
+  const second = appendClarificationTurn(first, { user: first.anchorPrompt, assistant: '做什么？' })
+  const third = appendClarificationTurn(
+    { ...second, status: 'clarifying' },
+    { user: '免费', assistant: '具体产出？' },
+  )
+  assert.deepEqual([first.turn, second.turn, third.turn], [1, 2, 3])
+  assert.deepEqual(
+    third.messages.map(({ content }) => content),
+    [first.anchorPrompt, '做什么？', '免费', '具体产出？'],
+  )
+})
