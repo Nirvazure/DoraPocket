@@ -14,6 +14,11 @@ mock.module('@/server/agent/model', {
   },
 })
 const verifySession = mock.fn(async () => null)
+const verifyMobileUser = mock.fn(async () => null)
+mock.module('@/server/auth/mobile-user', { namedExports: { verifyMobileUser } })
+mock.module('@/server/repositories/user-settings-repo', {
+  namedExports: { getUserSettings: async () => ({ explanationMode: 'brief' }) },
+})
 mock.module('@/server/auth/dal', { namedExports: { verifySession } })
 mock.module('@/server/market/context', { namedExports: { loadRecommendationMarket: load } })
 mock.module('@/server/repositories/recommendation-session-repo', {
@@ -26,6 +31,14 @@ mock.module('@/server/repositories/recommendation-session-repo', {
 const { POST } = await import('./route')
 const make = (message: string) =>
   new Request('http://localhost/api/chat', { method: 'POST', body: JSON.stringify({ message }) })
+
+test('移动端令牌无效时不得退回到浏览器账号或匿名推荐', async () => {
+  const request = make('找一个工具')
+  request.headers.set('Authorization', 'Bearer expired')
+  assert.equal((await POST(request)).status, 401)
+  assert.equal(verifyMobileUser.mock.callCount(), 1)
+  assert.equal(verifySession.mock.callCount(), 0)
+})
 
 test('chat accepts just a message and streams clarification without extra catalog or model calls', async (t) => {
   assert.equal((await POST(make('  '))).status, 400)

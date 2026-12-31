@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { verifySession } from '@/server/auth/dal'
+import { verifyMobileUser } from '@/server/auth/mobile-user'
 import {
   getMarketReviewAggregates,
   listMarketFeedback,
@@ -19,8 +20,12 @@ const input = z.object({
   selectedTags: z.array(z.enum([...POSITIVE_MARKET_REVIEW_TAGS, ...NEGATIVE_MARKET_REVIEW_TAGS])),
 })
 
-export async function GET() {
-  const session = await verifySession()
+function feedbackSession(request: Request) {
+  return request.headers.has('authorization') ? verifyMobileUser(request) : verifySession()
+}
+
+export async function GET(request: Request) {
+  const session = await feedbackSession(request)
   if (!session?.user) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
   return NextResponse.json({
     feedback: await listMarketFeedback(session.user.id),
@@ -28,8 +33,8 @@ export async function GET() {
   })
 }
 
-export async function POST(request: NextRequest) {
-  const session = await verifySession()
+export async function POST(request: Request) {
+  const session = await feedbackSession(request)
   if (!session?.user) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
   const parsed = input.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ message: 'Invalid input' }, { status: 400 })

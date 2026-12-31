@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { streamPocketGraph } from '@/server/agent/graph'
-import { verifySession } from '@/server/auth/dal'
+import { verifyRecommendationUser } from '@/server/auth/recommendation-session'
+import { getUserSettings } from '@/server/repositories/user-settings-repo'
 import { loadRecommendationMarket } from '@/server/market/context'
 import { createRecommendationSession } from '@/server/repositories/recommendation-session-repo'
 import type { ExplanationMode } from '@/shared/user/user-settings'
@@ -45,7 +46,6 @@ export async function POST(request: Request) {
     if (!parsed.success) return Response.json({ error: '请检查分析内容后重试。' }, { status: 400 })
     const body = parsed.data
     const { message } = body
-    const explanationMode = normalizeExplanationMode(body.explanationMode)
     const recommendationMode: RecommendationMode = normalizeRecommendationMode(
       body.recommendationMode,
     )
@@ -57,7 +57,13 @@ export async function POST(request: Request) {
     )
 
     const authStart = elapsed()
-    const session = await verifySession()
+    const session = await verifyRecommendationUser(request)
+    const mobile = request.headers.has('authorization')
+    if (mobile && !session) return Response.json({ error: '请重新登录' }, { status: 401 })
+    const explanationMode =
+      mobile && session && body.explanationMode === undefined
+        ? (await getUserSettings(session.user.id)).explanationMode
+        : normalizeExplanationMode(body.explanationMode)
     const authMs = elapsed() - authStart
 
     const clarificationInput = {

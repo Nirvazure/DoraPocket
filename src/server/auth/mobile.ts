@@ -51,6 +51,25 @@ export const pocketChanges = z
   })
   .strict()
   .refine(({ add, remove }) => new Set([...add, ...remove]).size === add.length + remove.length)
+export const mobileSnapshot = z
+  .strictObject({
+    version: z.literal(2),
+    add: z.array(z.string().trim().min(1).max(256)).max(100),
+    remove: z
+      .array(
+        z.strictObject({
+          id: z.string().min(1).max(256),
+          itemId: z.string().min(1).max(256),
+          updatedAt: z.int().min(0).max(8640000000000000),
+        }),
+      )
+      .max(100),
+  })
+  .refine(
+    ({ add, remove }) =>
+      new Set([...add, ...remove.map((r) => r.id)]).size === add.length + remove.length,
+  )
+
 export function bearer(request: Request) {
   return /^Bearer ([^\s,]+)$/i.exec(request.headers.get('authorization') ?? '')?.[1]
 }

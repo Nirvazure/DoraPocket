@@ -3,6 +3,18 @@ import 'server-only'
 import { prisma } from '@/server/db/prisma'
 import { getDefaultUserSettings, type UserSettings } from '@/shared/user/user-settings'
 
+export function saveExplanationMode(
+  userId: string,
+  explanationMode: UserSettings['explanationMode'],
+) {
+  return prisma.userSettings.upsert({
+    where: { userId },
+    create: { userId, explanationMode },
+    update: { explanationMode },
+    select: { explanationMode: true },
+  })
+}
+
 function isMissingUserSettingsColumnError(error: unknown): boolean {
   return (
     error instanceof Error &&

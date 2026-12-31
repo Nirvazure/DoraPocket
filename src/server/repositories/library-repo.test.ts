@@ -276,3 +276,16 @@ test('灵感专区不能通过口袋编辑绕过抽屉分类保护', async () =>
   )
   assert.equal(updateTool.mock.callCount(), before)
 })
+
+test('移动快照不截断到网页首屏，过期删除不触碰数据库', async () => {
+  await listLibrary(
+    'owner',
+    { ...defaultFilters, page: 1 },
+    tx as unknown as NonNullable<Parameters<typeof listLibrary>[2]>,
+  )
+  assert.equal(findMany.mock.calls.at(-1)?.arguments[0].take, undefined)
+  await assert.rejects(
+    applyLibraryCommand('owner', { action: 'delete', id: 'a', updatedAt: 0 }),
+    /收藏已发生变化/,
+  )
+})

@@ -1,3 +1,4 @@
+import { mobileSnapshot } from './mobile'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { authorizeUrl, bearer, mobileLogin, mobileRedirect, pocketChanges } from './mobile'
@@ -49,4 +50,14 @@ test('sync never accepts user identity, duplicates, or conflicting operations in
     bearer(new Request('https://example.com', { headers: { cookie: 'secret=123' } })),
     undefined,
   )
+})
+
+test('新版离线删除必须绑定记录和版本，不能同时收藏', () => {
+  const row = { id: 't', itemId: 'r', updatedAt: 7 }
+  const parse = (remove: unknown[], add: string[] = []) =>
+    mobileSnapshot.safeParse({ version: 2, add, remove }).success
+  assert.ok(parse([row]))
+  assert.ok(!parse(['t']))
+  assert.ok(!parse([{ id: 't', itemId: 'r' }]))
+  assert.ok(!parse([row], ['t']))
 })

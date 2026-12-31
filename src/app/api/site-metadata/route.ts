@@ -1,6 +1,7 @@
 import { requiresPrivateSave } from '@/shared/site-metadata'
 import { z } from 'zod'
 import { verifySession } from '@/server/auth/dal'
+import { verifyMobileUser } from '@/server/auth/mobile-user'
 import { readSiteMetadata } from '@/server/site-metadata/preview'
 import { libraryUrl } from '@/shared/user/library'
 
@@ -46,7 +47,14 @@ export async function POST(request: Request) {
   const origin = request.headers.get('origin')
   if (origin && origin !== new URL(request.url).origin)
     return json({ message: '不允许跨站请求' }, 403)
-  const session = await verifySession()
+  let session
+  try {
+    session = request.headers.has('authorization')
+      ? await verifyMobileUser(request)
+      : await verifySession()
+  } catch {
+    return json({ message: '登录验证暂不可用，请稍后重试' }, 503)
+  }
   if (!session?.user) return json({ message: '请先登录' }, 401)
   if (!allowed(session.user.id)) return json({ message: '识别过于频繁，请稍后重试' }, 429)
   const parsed = await readInput(request).catch(() => null)

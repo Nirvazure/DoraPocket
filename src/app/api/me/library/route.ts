@@ -4,6 +4,7 @@ import { uploadMarketAsset } from '@/server/storage/market-assets'
 import { syncToolEmbedding } from '@/server/retrieval/tool-embedding'
 import { libraryPageSchema, libraryPageSize } from '@/shared/user/library-view'
 import { normalizeSiteIcon } from '@/server/site-metadata/icon'
+import { verifyMobileUser } from '@/server/auth/mobile-user'
 import { verifySession } from '@/server/auth/dal'
 import {
   attachPublishedIcon,
@@ -21,11 +22,12 @@ function json(data: unknown, status = 200) {
 async function handle(request: Request) {
   try {
     const start = performance.now()
-    const session = await verifySession()
+    const mobile = request.headers.has('authorization')
+    const session = mobile ? await verifyMobileUser(request) : await verifySession()
     const authMs = performance.now() - start
     if (!session?.user) return json({ message: '请先登录' }, 401)
     const userId = session.user.id
-    if (request.headers.get('x-library-user') !== userId)
+    if (!mobile && request.headers.get('x-library-user') !== userId)
       return json({ message: '当前账号已变化，请刷新页面' }, 403)
     if (request.method === 'GET') {
       if (new URL(request.url).searchParams.get('view') === 'count')
@@ -60,6 +62,8 @@ async function handle(request: Request) {
     if (Buffer.byteLength(body) > 65536) return json({ message: '提交内容过长' }, 413)
     const parsed = libraryCommandSchema.safeParse(JSON.parse(body))
     if (!parsed.success) return json({ message: '请检查名称、完整网址和其他必填项' }, 400)
+    if (mobile && parsed.data.action === 'delete' && parsed.data.updatedAt === undefined)
+      return json({ message: '请同步后再删除' }, 409)
     if (parsed.data.action === 'create' && parsed.data.iconDataUrl) {
       const normalized = await normalizeSiteIcon(parsed.data.iconDataUrl).catch(() => null)
       if (!normalized) return json({ message: '请重新选择图标' }, 400)

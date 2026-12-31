@@ -18,6 +18,13 @@ export async function saveRecommendationEvaluation(
   userId: string,
   input: RecommendationEvaluationInput,
 ) {
+  const session = await prisma.recommendationSession.findFirst({
+    where: { id: input.recommendationSessionId, userId },
+    select: { openedToolId: true, savedToolId: true },
+  })
+  if (!session) return null
+  const opened = input.opened ?? !!session.openedToolId
+  const saved = input.saved ?? !!session.savedToolId
   const evaluation = await prisma.recommendationEvaluation.upsert({
     where: {
       userId_recommendationSessionId: {
@@ -29,8 +36,8 @@ export async function saveRecommendationEvaluation(
       userId,
       recommendationSessionId: input.recommendationSessionId,
       selectedToolId: input.selectedToolId ?? null,
-      opened: input.opened ?? false,
-      saved: input.saved ?? false,
+      opened,
+      saved,
       tried: input.tried ?? false,
       helpful: input.helpful ?? null,
       outcome: input.outcome ?? null,
@@ -40,8 +47,8 @@ export async function saveRecommendationEvaluation(
     },
     update: {
       selectedToolId: input.selectedToolId ?? null,
-      opened: input.opened ?? false,
-      saved: input.saved ?? false,
+      opened,
+      saved,
       tried: input.tried ?? false,
       helpful: input.helpful ?? null,
       outcome: input.outcome ?? null,
@@ -52,7 +59,7 @@ export async function saveRecommendationEvaluation(
   })
 
   await prisma.recommendationSession.update({
-    where: { id: input.recommendationSessionId },
+    where: { id: input.recommendationSessionId, userId },
     data: { evaluatedAt: new Date() },
   })
 

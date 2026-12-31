@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { verifySession } from '@/server/auth/dal'
+import { verifyRecommendationUser } from '@/server/auth/recommendation-session'
 import {
   markRecommendationSessionOpened,
   markRecommendationSessionSaved,
@@ -13,10 +13,10 @@ const sessionActionSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
-  const session = await verifySession()
+  const session = await verifyRecommendationUser(request)
   if (!session?.user) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
-  const parsed = sessionActionSchema.safeParse(await request.json())
+  const parsed = sessionActionSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) {
     return NextResponse.json({ message: 'Invalid recommendation session action' }, { status: 400 })
   }

@@ -57,6 +57,7 @@ export async function listLibraryIcons(userId: string, ids: string[]) {
 export async function listLibrary(
   userId: string,
   options: LibraryFilters & { page: number },
+  snapshot?: Prisma.TransactionClient,
 ): Promise<LibraryData> {
   const { page, ...filters } = options
   // Default browsing uses database pagination. Locale sorting and full-text filters
@@ -67,125 +68,125 @@ export async function listLibrary(
     filters.status === 'all' &&
     ['default', 'count'].includes(filters.sort)
   const where = { userId, folderId: filters.folder === 'none' ? null : filters.folder || undefined }
-  return prisma.$transaction(
-    async (tx) => {
-      const folders = await tx.pocketFolder.findMany({
-        where: { userId },
-        select: { id: true, name: true },
-        orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-      })
-      const groups = await tx.pocketItem.groupBy({
-        by: ['folderId'],
-        where: { userId },
-        _count: true,
-      })
-      const counts = folderCounts(groups)
-      const total = Object.hasOwn(counts, filters.folder) ? counts[filters.folder] : 0
-      const current = Math.min(page, Math.max(1, Math.ceil(total / libraryPageSize)))
-      const rows = await tx.pocketItem.findMany({
-        where,
-        ...(direct ? { skip: (current - 1) * libraryPageSize, take: libraryPageSize } : {}),
-        orderBy: [
-          ...(filters.sort === 'count' ? [{ useCount: 'desc' as const }] : []),
-          { savedAt: 'desc' },
-          { id: 'asc' },
-        ],
-        select: {
-          id: true,
-          toolId: true,
-          folderId: true,
-          savedAt: true,
-          lastUsedAt: true,
-          useCount: true,
-          usageStatus: true,
-          personalRating: true,
-          personalNote: true,
-          updatedAt: true,
-          customName: true,
-          customDescription: true,
-          customIcon: true,
-          originalUrl: true,
-          tool: {
-            select: {
-              ...resourceFields,
-              placement: true,
-              status: true,
-              iconUrl: true,
-              createdByUserId: true,
-              updatedAt: true,
-            },
+  const read = async (tx: Prisma.TransactionClient) => {
+    const folders = await tx.pocketFolder.findMany({
+      where: { userId },
+      select: { id: true, name: true },
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+    })
+    const groups = await tx.pocketItem.groupBy({
+      by: ['folderId'],
+      where: { userId },
+      _count: true,
+    })
+    const counts = folderCounts(groups)
+    const total = Object.hasOwn(counts, filters.folder) ? counts[filters.folder] : 0
+    const current = Math.min(page, Math.max(1, Math.ceil(total / libraryPageSize)))
+    const rows = await tx.pocketItem.findMany({
+      where,
+      ...(direct && !snapshot
+        ? { skip: (current - 1) * libraryPageSize, take: libraryPageSize }
+        : {}),
+      orderBy: [
+        ...(filters.sort === 'count' ? [{ useCount: 'desc' as const }] : []),
+        { savedAt: 'desc' },
+        { id: 'asc' },
+      ],
+      select: {
+        id: true,
+        toolId: true,
+        folderId: true,
+        savedAt: true,
+        lastUsedAt: true,
+        useCount: true,
+        usageStatus: true,
+        personalRating: true,
+        personalNote: true,
+        updatedAt: true,
+        customName: true,
+        customDescription: true,
+        customIcon: true,
+        originalUrl: true,
+        tool: {
+          select: {
+            ...resourceFields,
+            placement: true,
+            status: true,
+            iconUrl: true,
+            createdByUserId: true,
+            updatedAt: true,
           },
-          privateTool: { select: resourceFields },
         },
-      })
-      const items = rows.map((r): LibraryItem => {
-        const owned = !!r.privateTool || r.tool?.createdByUserId === userId
-        const published = r.tool?.status === 'active'
-        const tool = r.tool && (owned || published) ? r.tool : null
-        const resource = r.privateTool ?? tool
-        const iconUrl =
-          r.tool && (owned || published) ? publicSiteIcon(r.tool.url, r.tool.iconUrl) : null
-        const url = resource && libraryUrl.safeParse(r.originalUrl ?? resource.url)
-        return {
-          id: r.id,
-          toolId: r.toolId,
-          available: !!url?.success,
-          name: r.customName ?? resource?.name ?? '已下架工具',
-          description: r.customDescription ?? resource?.description ?? '',
-          url: url?.success ? url.data : '',
-          category: normalizeToolCategory(resource?.category ?? 'other'),
-          resourceType:
-            tool?.placement === 'inspiration_only'
-              ? 'inspiration'
-              : normalizeResourceType(resource?.resourceType ?? 'other'),
-          tags: resource?.tags ?? [],
-          customIcon: r.customIcon,
-          iconUrl,
-          owned,
-          published,
-          publicInfo:
-            owned && tool
-              ? {
-                  version: tool.updatedAt.getTime(),
-                  name: tool.name,
-                  description: tool.description,
-                  url: tool.url,
-                  category: normalizeToolCategory(tool.category),
-                  inspirationOnly: tool.placement === 'inspiration_only',
-                  resourceType:
-                    tool.placement === 'inspiration_only'
-                      ? 'inspiration'
-                      : normalizeResourceType(tool.resourceType),
-                  tags: tool.tags,
-                  icon: tool.icon,
-                  iconUrl,
-                }
-              : undefined,
-          icon: r.customIcon ?? resource?.icon ?? null,
-          folderId: r.folderId,
-          usageStatus: r.usageStatus === 'using' ? 'using' : 'want',
-          personalRating: r.personalRating,
-          personalNote: r.personalNote,
-          savedAt: r.savedAt.getTime(),
-          lastUsedAt: r.useCount > 0 && r.lastUsedAt ? r.lastUsedAt.getTime() : null,
-          useCount: r.useCount,
-          updatedAt: r.updatedAt.getTime(),
-        }
-      })
-      if (direct) return { userId, folders, counts, total, page: current, items }
-      const matches = filterLibrary(items, filters)
-      const selected = Math.min(page, Math.max(1, Math.ceil(matches.length / libraryPageSize)))
+        privateTool: { select: resourceFields },
+      },
+    })
+    const items = rows.map((r): LibraryItem => {
+      const owned = !!r.privateTool || r.tool?.createdByUserId === userId
+      const published = r.tool?.status === 'active'
+      const tool = r.tool && (owned || published) ? r.tool : null
+      const resource = r.privateTool ?? tool
+      const iconUrl =
+        r.tool && (owned || published) ? publicSiteIcon(r.tool.url, r.tool.iconUrl) : null
+      const url = resource && libraryUrl.safeParse(r.originalUrl ?? resource.url)
       return {
-        userId,
-        folders,
-        counts,
-        total: matches.length,
-        page: selected,
-        items: matches.slice((selected - 1) * libraryPageSize, selected * libraryPageSize),
+        id: r.id,
+        toolId: r.toolId,
+        available: !!url?.success,
+        name: r.customName ?? resource?.name ?? '已下架工具',
+        description: r.customDescription ?? resource?.description ?? '',
+        url: url?.success ? url.data : '',
+        category: normalizeToolCategory(resource?.category ?? 'other'),
+        resourceType:
+          tool?.placement === 'inspiration_only'
+            ? 'inspiration'
+            : normalizeResourceType(resource?.resourceType ?? 'other'),
+        tags: resource?.tags ?? [],
+        customIcon: r.customIcon,
+        iconUrl,
+        owned,
+        published,
+        publicInfo:
+          owned && tool
+            ? {
+                version: tool.updatedAt.getTime(),
+                name: tool.name,
+                description: tool.description,
+                url: tool.url,
+                category: normalizeToolCategory(tool.category),
+                inspirationOnly: tool.placement === 'inspiration_only',
+                resourceType:
+                  tool.placement === 'inspiration_only'
+                    ? 'inspiration'
+                    : normalizeResourceType(tool.resourceType),
+                tags: tool.tags,
+                icon: tool.icon,
+                iconUrl,
+              }
+            : undefined,
+        icon: r.customIcon ?? resource?.icon ?? null,
+        folderId: r.folderId,
+        usageStatus: r.usageStatus === 'using' ? 'using' : 'want',
+        personalRating: r.personalRating,
+        personalNote: r.personalNote,
+        savedAt: r.savedAt.getTime(),
+        lastUsedAt: r.useCount > 0 && r.lastUsedAt ? r.lastUsedAt.getTime() : null,
+        useCount: r.useCount,
+        updatedAt: r.updatedAt.getTime(),
       }
-    },
-    { isolationLevel: 'RepeatableRead' },
-  )
+    })
+    if (direct) return { userId, folders, counts, total, page: current, items }
+    const matches = filterLibrary(items, filters)
+    const selected = Math.min(page, Math.max(1, Math.ceil(matches.length / libraryPageSize)))
+    return {
+      userId,
+      folders,
+      counts,
+      total: matches.length,
+      page: selected,
+      items: matches.slice((selected - 1) * libraryPageSize, selected * libraryPageSize),
+    }
+  }
+  return snapshot ? read(snapshot) : prisma.$transaction(read, { isolationLevel: 'RepeatableRead' })
 }
 
 // Keep paths, query strings and fragments distinct. Index the digest to accommodate long URLs.
@@ -343,6 +344,8 @@ export async function applyLibraryCommand(userId: string, input: LibraryCommand)
     if (!row) throw new LibraryError(404, '收藏不存在')
     const privateId = row.privateToolId
     if (input.action === 'delete') {
+      if (input.updatedAt !== undefined && input.updatedAt !== row.updatedAt.getTime())
+        throw new LibraryError(409, '收藏已发生变化，请刷新后再试')
       if (row.tool?.createdByUserId === userId && row.tool.status === 'active')
         throw new LibraryError(409, '请先取消公开，再删除工具')
       await tx.pocketItem.delete({ where: { ...where, updatedAt: row.updatedAt } })

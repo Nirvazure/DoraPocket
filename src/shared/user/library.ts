@@ -77,7 +77,7 @@ export const libraryCommandSchema = z.discriminatedUnion('action', [
     updatedAt: version,
     patch: fields.partial().refine((value) => Object.keys(value).length > 0),
   }),
-  z.strictObject({ action: z.literal('delete'), id }),
+  z.strictObject({ action: z.literal('delete'), id, updatedAt: version.optional() }),
   z.strictObject({ action: z.literal('open'), id }),
   z.strictObject({ action: z.literal('createFolder'), name: folderName }),
   z.strictObject({ action: z.literal('renameFolder'), id, name: folderName }),

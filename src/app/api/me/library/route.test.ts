@@ -30,6 +30,14 @@ mock.module('@/server/repositories/library-repo', {
     LibraryError: class extends Error {},
   },
 })
+mock.module('@/server/auth/mobile-user', {
+  namedExports: {
+    verifyMobileUser: async (req: Request) =>
+      req.headers.get('authorization') === 'Bearer valid'
+        ? { user: { id: 'owner' }, subject: 's' }
+        : null,
+  },
+})
 const { GET, POST } = await import('./route')
 
 function request(user: string, body?: unknown, origin = 'https://example.com') {
@@ -147,4 +155,20 @@ test('新收藏按实际发布结果刷新抽屉并在响应后同步向量', as
   assert.equal(scheduled.length, 1)
   await scheduled[0]()
   assert.deepEqual(embedded, ['favorite'])
+})
+
+test('移动登录不回退 Cookie，移动删除必须有版本', async () => {
+  viewer = { user: { id: 'owner' } }
+  const mobile = (token: string, body?: unknown) => {
+    const req = request('', body)
+    req.headers.set('authorization', 'Bearer ' + token)
+    return req
+  }
+  assert.equal((await GET(mobile('invalid'))).status, 401)
+  assert.equal((await GET(mobile('valid'))).status, 200)
+  assert.equal((await POST(mobile('valid', { action: 'delete', id: 'x' }))).status, 409)
+  assert.equal(
+    (await POST(mobile('valid', { action: 'delete', id: 'x', updatedAt: 1 }))).status,
+    200,
+  )
 })
