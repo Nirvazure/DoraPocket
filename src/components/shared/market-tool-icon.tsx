@@ -55,6 +55,8 @@ const glyphs: Record<string, LucideIcon> = {
 }
 const fallback: Record<string, LucideIcon> = {
   website: Globe,
+  official: Globe,
+  news: BookOpen,
   software: Monitor,
   github: GitBranch,
   skill: Sparkles,

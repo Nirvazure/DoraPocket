@@ -1,4 +1,4 @@
-import { RESOURCE_TYPE_LABELS, isResourceType } from './resource-types'
+import { RESOURCE_TYPE_LABELS, COLLECTION_CATEGORIES, isResourceType } from './resource-types'
 import {
   LEGACY_CATEGORIES,
   TOOL_CATEGORY_LABELS,
@@ -41,7 +41,14 @@ export function resolveResourceTypesMatchingQuery(raw: string) {
   return Object.keys(RESOURCE_TYPE_LABELS)
     .filter(isResourceType)
     .filter(
-      (type) => type.includes(term) || RESOURCE_TYPE_LABELS[type].toLowerCase().includes(term),
+      (type) =>
+        type.includes(term) ||
+        RESOURCE_TYPE_LABELS[type].toLowerCase().includes(term) ||
+        COLLECTION_CATEGORIES[
+          type === 'mcp' ? 'skill' : type === 'library' ? 'documentation' : type
+        ]
+          .toLowerCase()
+          .includes(term),
     )
 }
 
