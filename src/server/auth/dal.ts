@@ -2,27 +2,17 @@ import 'server-only'
 
 import { cache } from 'react'
 import { redirect } from 'next/navigation'
-import { ensureAppUserFromSupabaseUser } from '@/server/auth/user-sync'
-import { getSupabaseCurrentUser, getSupabaseSessionPayload } from '@/server/auth/session'
-
-export const getCurrentUserOrNull = cache(async () => {
-  const authUser = await getSupabaseCurrentUser()
-  if (!authUser) return null
-
-  return ensureAppUserFromSupabaseUser(authUser)
-})
+import { readSessionUser } from '@/server/auth/user-sync'
+import { getSupabaseCurrentUser, toSessionPayload } from '@/server/auth/session'
 
 export const verifySession = cache(async () => {
-  const session = await getSupabaseSessionPayload()
-  if (!session) return null
-  const user = await getCurrentUserOrNull()
-  if (!user) return null
-  return {
-    ...session,
-    user,
-    isAuth: true as const,
-  }
+  const authUser = await getSupabaseCurrentUser()
+  if (!authUser) return null
+  const user = await readSessionUser(authUser)
+  return { ...toSessionPayload(authUser), user, isAuth: true as const }
 })
+
+export const getCurrentUserOrNull = cache(async () => (await verifySession())?.user ?? null)
 
 export async function requireCurrentUser() {
   const session = await verifySession()

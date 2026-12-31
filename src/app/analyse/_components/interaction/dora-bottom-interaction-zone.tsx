@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import { Button } from '@/components/ui/button'
 import { AnalysisInputComposer } from '@/app/analyse/_components/interaction/analysis-input-composer'
 import { DialoguePeek } from '@/app/analyse/_components/interaction/dialogue-peek'
 import { DoraVoicePlaybackBar } from '@/app/analyse/_components/interaction/dora-voice-playback-bar'
@@ -37,6 +38,7 @@ export type DoraBottomInteractionZoneProps = {
   onHoldToTalkEnd: () => void
   onCancelVoiceInput: () => void
   onStopVoicePlayback: () => void
+  onRetryAnalysis?: () => void
   onRevealNow: () => void
   onQuickReply: (text: string) => void
   onToggleDialogueExpanded: () => void
@@ -91,6 +93,7 @@ export function DoraBottomInteractionZone({
   onHoldToTalkEnd,
   onCancelVoiceInput,
   onStopVoicePlayback,
+  onRetryAnalysis,
   onRevealNow,
   onQuickReply,
   onToggleDialogueExpanded,
@@ -110,6 +113,14 @@ export function DoraBottomInteractionZone({
 
   return (
     <div className="shrink-0 max-h-[min(38vh,240px)] overflow-y-auto border-t border-white/60 bg-white/78 backdrop-blur-md">
+      {onRetryAnalysis && appState === 'idle' ? (
+        <div className="flex items-center justify-between gap-2 px-3 pt-2 text-sm text-muted-foreground">
+          上次分析未完成
+          <Button type="button" size="sm" variant="outline" onClick={onRetryAnalysis}>
+            重试分析
+          </Button>
+        </div>
+      ) : null}
       {showDialoguePeek ? (
         <DialoguePeek
           messages={dialogueMessages}

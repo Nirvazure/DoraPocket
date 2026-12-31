@@ -128,7 +128,7 @@ function normalizeExternalSuggestionItem(
     externalBoundary:
       typeof item.externalBoundary === 'string' && item.externalBoundary.trim()
         ? item.externalBoundary.trim()
-        : '当前不在 Tool Hub，不能直接沉淀市场反馈。',
+        : '抽屉尚未收录该工具，暂时无法公开评价。',
     externalConfidence: confidence,
   }
   return isDuplicateExternalSuggestion(suggestion, matches) ? null : suggestion

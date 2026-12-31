@@ -2,12 +2,6 @@ import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import type { AgentCandidate } from '@/shared/market/market-types'
 
-function hubSubLabel(sourceLabel: AgentCandidate['sourceLabel']): string | null {
-  if (sourceLabel === 'pocket') return '口袋'
-  if (sourceLabel === 'market') return '市场'
-  return null
-}
-
 type CandidateOriginBadgeProps = {
   candidate: Pick<AgentCandidate, 'sourceLabel' | 'candidateType'>
   className?: string
@@ -33,12 +27,11 @@ export function CandidateOriginBadge({
           className,
         )}
       >
-        Hub 外
+        外部建议
       </Badge>
     )
   }
 
-  const sub = hubSubLabel(candidate.sourceLabel)
   return (
     <Badge
       variant="outline"
@@ -49,7 +42,7 @@ export function CandidateOriginBadge({
         className,
       )}
     >
-      Tool Hub{sub ? ` · ${sub}` : ''}
+      {candidate.sourceLabel === 'pocket' ? '我的口袋' : '抽屉'}
     </Badge>
   )
 }

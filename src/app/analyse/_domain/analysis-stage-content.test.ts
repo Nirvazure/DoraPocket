@@ -7,6 +7,7 @@ import {
   isInputLockedFlow,
   isStepDone,
   resolveCurrentStep,
+  resolvePocketBarCopy,
   resolveAnalysisFlowAfterError,
   shouldShowRecommendationWaiting,
   shouldPreserveTurnFlow,
@@ -83,13 +84,19 @@ test('resolveCurrentStep opens recommendation panel after revealed', () => {
   assert.equal(resolveCurrentStep({ phase: 'revealed', beat: 'working' }, true, true), 3)
 })
 
-test('shouldShowRecommendationWaiting keeps pocket scene until recommendation is revealed', () => {
+test('the waiting panel reflects retrieval and ranking as separate stages', () => {
+  const flow = { phase: 'analyzing', beat: 'cover' } as const
+  assert.match(resolvePocketBarCopy({ ...flow, progress: 'recalling' }).detail, /检索/)
+  assert.match(resolvePocketBarCopy({ ...flow, progress: 'ranking' }).detail, /比较/)
+})
+
+test('recommendations are available during the reveal animation', () => {
   assert.equal(
     shouldShowRecommendationWaiting({ phase: 'analyzing', beat: 'working' }, false),
     true,
   )
   assert.equal(shouldShowRecommendationWaiting({ phase: 'analyzing', beat: 'cover' }, true), true)
-  assert.equal(shouldShowRecommendationWaiting({ phase: 'analyzing', beat: 'reveal' }, true), true)
+  assert.equal(shouldShowRecommendationWaiting({ phase: 'analyzing', beat: 'reveal' }, true), false)
   assert.equal(shouldShowRecommendationWaiting({ phase: 'revealed', beat: 'working' }, true), false)
 })
 

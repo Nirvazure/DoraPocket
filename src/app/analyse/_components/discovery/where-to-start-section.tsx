@@ -70,7 +70,7 @@ export function WhereToStartSection({
             >
               {(
                 [
-                  ['market', '仅找库中', Library],
+                  ['market', '仅搜抽屉', Library],
                   ['web', '混合模式', Globe2],
                 ] as const
               ).map(([value, label, Icon]) => {

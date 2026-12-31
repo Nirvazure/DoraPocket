@@ -100,6 +100,29 @@ export function toCompatibleAppUser(baseUser: BaseAppUser): AppUser {
   }
 }
 
+export async function readSessionUser(user: SupabaseUser): Promise<AppUser> {
+  const profile = resolveSupabaseUserProfile(user)
+  try {
+    const existing = await prisma.user.findUnique({
+      where: { supabaseUserId: profile.supabaseUserId },
+      select: appUserSelect,
+    })
+    if (
+      existing &&
+      Object.entries(profile).every(([key, value]) => {
+        const stored = existing[key as keyof typeof profile]
+        return value instanceof Date
+          ? stored instanceof Date && stored.getTime() === value.getTime()
+          : stored === value
+      })
+    )
+      return existing
+  } catch (error) {
+    if (!isMissingAuthProfileColumnError(error)) throw error
+  }
+  return ensureAppUserFromSupabaseUser(user)
+}
+
 export async function ensureAppUserFromSupabaseUser(user: SupabaseUser): Promise<AppUser> {
   if (!user.id?.trim()) {
     throw new Error('Supabase user missing id')

@@ -2,6 +2,7 @@ import type { AgentUiPayload } from '@/shared/market/market-types'
 import type {
   ClarificationDoneStatus,
   ClarificationMessage,
+  ProgressStage,
 } from '@/shared/discovery/clarification-session-types'
 import type { ExplanationMode } from '@/shared/user/user-settings'
 import {
@@ -27,6 +28,7 @@ export type AskQwenOptions = {
     missingInputs: string[]
     quickReplies: string[]
   }) => void
+  onProgress?: (stage: ProgressStage) => void
   onMeta?: (payload: { selectedTool: ChatToolPayload; uiPayload: AgentUiPayload | null }) => void
   onRecommendationSession?: (payload: {
     recommendationSessionId: string
@@ -112,7 +114,9 @@ export async function askQwen(message: string, opts?: AskQwenOptions): Promise<C
   const response = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    signal: opts?.signal,
+    signal: opts?.signal
+      ? AbortSignal.any([opts.signal, AbortSignal.timeout(50_000)])
+      : AbortSignal.timeout(50_000),
     body: JSON.stringify({
       message,
       explanationMode: opts?.explanationMode ?? 'standard',
@@ -138,6 +142,7 @@ export async function askQwen(message: string, opts?: AskQwenOptions): Promise<C
   const decoder = new TextDecoder()
   let selectedTool: ChatToolPayload = null
   let uiPayload: AgentUiPayload | null = null
+  let completed = false
   let fullText = ''
   let clarificationStatus: ClarificationDoneStatus = 'ready'
   let recommendationSessionId: string | null = null
@@ -160,6 +165,16 @@ export async function askQwen(message: string, opts?: AskQwenOptions): Promise<C
       const event = parseStreamLine(line)
       if (!event) continue
       if (event.type === 'progress') {
+        const stage = event.stage
+        if (
+          stage === 'understanding' ||
+          stage === 'constraining' ||
+          stage === 'recalling' ||
+          stage === 'ranking' ||
+          stage === 'clarifying' ||
+          stage === 'ready'
+        )
+          opts?.onProgress?.(stage)
         continue
       }
       if (event.type === 'clarify') {
@@ -183,6 +198,7 @@ export async function askQwen(message: string, opts?: AskQwenOptions): Promise<C
         continue
       }
       if (event.type === 'done') {
+        completed = true
         if (typeof event.text === 'string' && event.text.length > 0) {
           fullText = event.text
         }
@@ -211,6 +227,7 @@ export async function askQwen(message: string, opts?: AskQwenOptions): Promise<C
     }
   }
 
+  if (!completed) throw new Error('分析连接已中断，请重试。')
   return {
     text: fullText,
     selectedTool,

@@ -2,7 +2,10 @@ import type { ToolLookupFn } from '@/shared/market/tool-lookup'
 import type { ToolItem } from '@/shared/market/tool-registry'
 import type { ChatToolPayload } from '@/lib/client/llm'
 import type { AgentCandidate, AgentUiPayload } from '@/shared/market/market-types'
-import type { ClarificationSession } from '@/shared/discovery/clarification-session-types'
+import type {
+  ClarificationSession,
+  ProgressStage,
+} from '@/shared/discovery/clarification-session-types'
 import type { AppState } from '@/store'
 
 export type AnalysisPhase = 'idle' | 'analyzing' | 'revealed'
@@ -11,6 +14,7 @@ export type AnalysisBeat = 'working' | 'cover' | 'reveal'
 export type AnalysisFlow = {
   phase: AnalysisPhase
   beat: AnalysisBeat
+  progress?: ProgressStage
   clarification?: ClarificationSession
 }
 
@@ -62,10 +66,21 @@ export function isRecommendationRevealing(flow: AnalysisFlow) {
 }
 
 export function shouldShowRecommendationWaiting(flow: AnalysisFlow, hasResult: boolean) {
-  return flow.phase === 'analyzing' || !hasResult
+  return !hasResult || (flow.phase === 'analyzing' && flow.beat !== 'reveal')
+}
+
+const progressCopy: Record<ProgressStage, string> = {
+  understanding: '正在理解任务',
+  constraining: '正在确认使用条件',
+  recalling: '正在检索相关工具',
+  ranking: '正在比较工具与需求的匹配程度',
+  clarifying: '正在整理需要补充的条件',
+  ready: '已完成分析',
 }
 
 export function resolvePocketBarCopy(flow: AnalysisFlow) {
+  if (flow.phase === 'analyzing' && flow.progress)
+    return { title: '翻口袋中', detail: progressCopy[flow.progress] }
   if (flow.phase !== 'analyzing') {
     return { title: '翻口袋中', detail: '正在收敛方向' }
   }
@@ -80,6 +95,7 @@ export function resolvePocketBarCopy(flow: AnalysisFlow) {
 
 export function resolveAnalysisStatusDetail(flow: AnalysisFlow): string | null {
   if (flow.phase === 'analyzing') {
+    if (flow.progress) return progressCopy[flow.progress]
     if (flow.beat === 'cover') return '正在翻口袋'
     if (flow.beat === 'reveal') return '准备正式出手'
     return '正在做出判断'

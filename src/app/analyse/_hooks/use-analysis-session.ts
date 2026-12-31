@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { playAudioStream, playDoraPocketSfx, stopAudioPlayback } from '@/lib/client/audio'
 import { askQwen, type ChatToolPayload } from '@/lib/client/llm'
 import { buildTTSAudioUrl } from '@/lib/client/tts'
@@ -26,13 +26,14 @@ import {
   type AgentTurnReply,
   type RunTurnOptions,
 } from '@/app/analyse/_domain/analysis-session'
+import { createTurnActions, type TurnActions } from '@/app/analyse/_domain/turn-actions'
+import { useSaveRecommendationSessionActionMutation } from '@/lib/query/recommendation-evaluation'
 import { useStore } from '@/store'
 
 type UseAnalysisSessionOptions = {
   userSettings?: UserSettings
   onPrepareAgentTurn?: () => void
-  onCoverRecommendation: () => void
-  onRevealRecommendation: (force?: boolean) => void
+  onRevealRecommendation: () => void
   onAnalysisError?: () => void
 }
 
@@ -43,14 +44,18 @@ function isAbortError(error: unknown): boolean {
 export function useAnalysisSession({
   userSettings,
   onPrepareAgentTurn,
-  onCoverRecommendation,
   onRevealRecommendation,
   onAnalysisError,
 }: UseAnalysisSessionOptions) {
+  const [failedTurn, setFailedTurn] = useState<{
+    text: string
+    options?: RunTurnOptions
+    priorClarification: ClarificationSession | null
+  } | null>(null)
+  const { mutate: sendAction } = useSaveRecommendationSessionActionMutation()
+  const [turnActions, setTurnActions] = useState<TurnActions | null>(null)
   const latestUserPromptRef = useRef('')
   const responseBufferRef = useRef('')
-  const recommendationCoverStartedRef = useRef(false)
-  const skipCoverRef = useRef(false)
   const clarifyQuickRepliesRef = useRef<string[]>([])
   const recommendationModeRef = useRef<RecommendationMode>(DEFAULT_RECOMMENDATION_MODE)
   const recommendationPreferencesRef = useRef<RecommendationPreferences>(
@@ -87,8 +92,7 @@ export function useAnalysisSession({
   const finishSpeakingTurn = useCallback(() => {
     setAppState('idle')
     setTranscript('')
-    setBotResponse('')
-  }, [setAppState, setBotResponse, setTranscript])
+  }, [setAppState, setTranscript])
 
   const applyFinalReplyState = useCallback(
     (reply: AgentTurnReply) => {
@@ -178,7 +182,12 @@ export function useAnalysisSession({
       setClarificationSession(null)
       setAppState('idle')
       onAnalysisError?.()
-      const message = error instanceof Error ? error.message : SYSTEM_NOTICE_COPY.analysisFailed
+      const message =
+        error instanceof DOMException && error.name === 'TimeoutError'
+          ? '分析请求超时，请重试。'
+          : error instanceof Error
+            ? error.message
+            : SYSTEM_NOTICE_COPY.analysisFailed
       setLastSpeechError(message)
       setSystemNotice({ level: 'critical', message, autoDismissMs: 2800 })
     },
@@ -207,10 +216,16 @@ export function useAnalysisSession({
         : normalizeRecommendationPreferences(options?.recommendationPreferences)
       if (!isContinuation) recommendationModeRef.current = recommendationMode
       if (!isContinuation) recommendationPreferencesRef.current = recommendationPreferences
+      setFailedTurn(null)
       onPrepareAgentTurn?.()
       const { turnId, signal } = beginAgentTurn()
       const isActive = () => isAgentTurnActive(turnId)
+      const actions = createTurnActions(sendAction)
+      setTurnActions(null)
 
+      let clarifying = false
+      let revealed = false
+      const started = performance.now()
       const handleReplyMeta = ({
         selectedTool,
         uiPayload,
@@ -221,14 +236,13 @@ export function useAnalysisSession({
         if (!isActive()) return
         setSelectedToolPayload(selectedTool)
         setAgentUiPayload(uiPayload)
-        if (
-          skipCoverRef.current ||
-          !((selectedTool?.toolId || uiPayload) && !recommendationCoverStartedRef.current)
-        ) {
-          return
+        if (!clarifying && (selectedTool?.toolId || uiPayload)) {
+          setTurnActions(actions)
+          revealed = true
+          onRevealRecommendation()
+          performance.clearMeasures('DoraPocket: 提交至推荐数据')
+          performance.measure('DoraPocket: 提交至推荐数据', { start: started })
         }
-        recommendationCoverStartedRef.current = true
-        onCoverRecommendation()
       }
 
       const handleReplyDelta = (chunk: string) => {
@@ -244,24 +258,15 @@ export function useAnalysisSession({
         }
         applyFinalReplyState(reply)
 
-        if (
-          (reply.selectedTool?.toolId || reply.uiPayload) &&
-          !recommendationCoverStartedRef.current
-        ) {
-          recommendationCoverStartedRef.current = true
-          onCoverRecommendation()
-        }
-
+        if (!revealed && (reply.selectedTool?.toolId || reply.uiPayload)) onRevealRecommendation()
         await finishReplyPlayback(reply, turnId, isActive)
       }
 
       try {
         stopAudioPlayback()
         responseBufferRef.current = ''
-        recommendationCoverStartedRef.current = false
         clarifyQuickRepliesRef.current = []
-        skipCoverRef.current =
-          isContinuation && priorClarification?.status === 'clarifying' && !skipClarify
+        setRecommendationSessionId(null)
         setLastSpeechError('')
         setBotResponse('')
         setAppState('thinking')
@@ -281,15 +286,24 @@ export function useAnalysisSession({
           explanationMode,
           recommendationMode,
           recommendationPreferences,
+          onProgress: (progress) => {
+            if (!isActive() || revealed || progress === 'ready') return
+            setAnalysisFlow({
+              phase: 'analyzing',
+              beat: progress === 'ranking' || progress === 'recalling' ? 'cover' : 'working',
+              progress,
+            })
+          },
           onClarify: (payload) => {
             if (!isActive()) return
-            skipCoverRef.current = true
+            clarifying = true
             clarifyQuickRepliesRef.current = payload.quickReplies
           },
           onMeta: handleReplyMeta,
           onDelta: handleReplyDelta,
           onRecommendationSession: ({ recommendationSessionId }) => {
             if (!isActive()) return
+            actions.resolve(recommendationSessionId)
             setRecommendationSessionId(recommendationSessionId)
           },
         })
@@ -318,17 +332,31 @@ export function useAnalysisSession({
           latestUserPromptRef.current = reply.uiPayload.taskFrame.goal
         }
         setClarificationSession(null)
-        skipCoverRef.current = false
         await handleReplySuccess(reply)
       } catch (error) {
         if (isAbortError(error)) {
           releaseStaleTurn(turnId)
           return
         }
+        if (revealed && isActive()) {
+          setBotResponse('')
+          setClarificationSession(null)
+          setAppState('idle')
+          setSystemNotice({
+            level: 'critical',
+            message: '推荐已显示，后续说明或会话保存未完成。',
+            autoDismissMs: 4000,
+          })
+          return
+        }
+        if (isActive()) setFailedTurn({ text, options, priorClarification })
         handleReplyError(error, turnId)
+      } finally {
+        actions.resolve(null)
       }
     },
     [
+      sendAction,
       applyFinalReplyState,
       beginAgentTurn,
       explanationMode,
@@ -336,7 +364,9 @@ export function useAnalysisSession({
       handleReplyError,
       isAgentTurnActive,
       onPrepareAgentTurn,
-      onCoverRecommendation,
+      onRevealRecommendation,
+      setAnalysisFlow,
+      setSystemNotice,
       setAgentUiPayload,
       setAppState,
       setBotResponse,
@@ -349,6 +379,12 @@ export function useAnalysisSession({
     ],
   )
 
+  const retryAnalysis = useCallback(() => {
+    if (!failedTurn || useStore.getState().appState !== 'idle') return
+    setClarificationSession(failedTurn.priorClarification)
+    void runAgentTurn(failedTurn.text, failedTurn.options)
+  }, [failedTurn, runAgentTurn, setClarificationSession])
+
   const toggleDialogueExpanded = useCallback(() => {
     setClarificationSession((session) =>
       session ? { ...session, dialogueExpanded: !session.dialogueExpanded } : null,
@@ -357,7 +393,7 @@ export function useAnalysisSession({
 
   const revealNow = useCallback(() => {
     stopAudioPlayback()
-    onRevealRecommendation(true)
+    onRevealRecommendation()
     finishSpeakingTurn()
   }, [finishSpeakingTurn, onRevealRecommendation])
 
@@ -367,6 +403,8 @@ export function useAnalysisSession({
     ({ selectedToolPayload, uiPayload }: RandomDoorAnalysisPayload) => {
       stopAudioPlayback()
       cancelActiveAgentTurn()
+      setTurnActions(null)
+      setFailedTurn(null)
       setLastSpeechError('')
       setBotResponse('')
       setTranscript('')
@@ -379,8 +417,6 @@ export function useAnalysisSession({
       setAppState('idle')
       latestUserPromptRef.current = '任意门随机推荐'
       responseBufferRef.current = ''
-      recommendationCoverStartedRef.current = false
-      skipCoverRef.current = false
       clarifyQuickRepliesRef.current = []
       recommendationModeRef.current = DEFAULT_RECOMMENDATION_MODE
       recommendationPreferencesRef.current = DEFAULT_RECOMMENDATION_PREFERENCES
@@ -403,6 +439,8 @@ export function useAnalysisSession({
   const resetAnalysisSession = useCallback(() => {
     stopAudioPlayback()
     cancelActiveAgentTurn()
+    setTurnActions(null)
+    setFailedTurn(null)
     setLastSpeechError('')
     setBotResponse('')
     setTranscript('')
@@ -414,8 +452,6 @@ export function useAnalysisSession({
     setAppState('idle')
     latestUserPromptRef.current = ''
     responseBufferRef.current = ''
-    recommendationCoverStartedRef.current = false
-    skipCoverRef.current = false
     clarifyQuickRepliesRef.current = []
     recommendationModeRef.current = DEFAULT_RECOMMENDATION_MODE
     recommendationPreferencesRef.current = DEFAULT_RECOMMENDATION_PREFERENCES
@@ -439,6 +475,7 @@ export function useAnalysisSession({
   }, [])
 
   return {
+    turnActions,
     selectedToolPayload,
     agentUiPayload,
     recommendationSessionId,
@@ -450,6 +487,7 @@ export function useAnalysisSession({
     resetRecommendationForReview: resetAnalysisSession,
     applyRandomDoorRecommendation,
     runAgentTurn,
+    retryAnalysis: failedTurn ? retryAnalysis : undefined,
     revealNow,
     toggleDialogueExpanded,
   }

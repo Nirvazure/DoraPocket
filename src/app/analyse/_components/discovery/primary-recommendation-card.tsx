@@ -88,7 +88,7 @@ export function PrimaryRecommendationCard({
               {content.description}
             </DisplayPanelDescription>
             <p className="mt-2 text-xs font-semibold text-white/60">
-              搜索范围：{payload?.recommendationMode === 'web' ? '混合模式' : '仅找库中'}
+              搜索范围：{payload?.recommendationMode === 'web' ? '混合模式' : '仅搜抽屉'}
             </p>
             {leader?.candidateType === 'external_suggestion' && leader.externalBoundary ? (
               <p className="mt-3 rounded-xl border border-amber-200/30 bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-100/90">
@@ -135,7 +135,7 @@ export function PrimaryRecommendationCard({
               onClick={() => onSaveCandidate(leaderToolId)}
             >
               <FolderOpenDot className="mr-2 h-4 w-4" />
-              收进口袋
+              添加收藏
             </Button>
           </>
         ) : null}

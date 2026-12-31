@@ -48,6 +48,45 @@ export async function listActiveTools(scope: CatalogScope = 'standard') {
   })
 }
 
+// Share only the public catalog. User-specific preferences stay request-scoped.
+let recommendationCatalog:
+  | { expires: number; tools: ReturnType<typeof listActiveTools>; ready: boolean }
+  | undefined
+export function invalidateRecommendationCatalog() {
+  recommendationCatalog = undefined
+}
+export async function readRecommendationCatalog() {
+  const cached = recommendationCatalog
+  if (cached && cached.expires > Date.now()) {
+    if (!cached.ready) return cached.tools
+    // A different server instance may have unpublished a tool since this snapshot.
+    const current = await prisma.tool.findMany({
+      where: activeCatalogWhere('standard'),
+      select: { id: true, updatedAt: true },
+    })
+    const versions = new Map(current.map((row) => [row.id, row.updatedAt.getTime()]))
+    const tools = await cached.tools
+    if (
+      recommendationCatalog === cached &&
+      tools.length === current.length &&
+      tools.every((tool) => versions.get(tool.id) === tool.updatedAt.getTime())
+    )
+      return tools
+    if (recommendationCatalog !== cached && recommendationCatalog)
+      return recommendationCatalog.tools
+  }
+  const entry = { expires: Date.now() + 15_000, tools: listActiveTools(), ready: false }
+  recommendationCatalog = entry
+  try {
+    const tools = await entry.tools
+    entry.ready = true
+    return tools
+  } catch (error) {
+    if (recommendationCatalog === entry) invalidateRecommendationCatalog()
+    throw error
+  }
+}
+
 export async function findToolById(toolId: string) {
   return prisma.tool.findUnique({ where: { id: toolId, status: 'active' } })
 }

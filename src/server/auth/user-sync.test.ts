@@ -9,6 +9,7 @@ process.env.DATABASE_URL ??= 'postgresql://user:password@localhost:5432/dorapock
 const {
   appUserSelect,
   baseAppUserSelect,
+  readSessionUser,
   ensureAppUserFromSupabaseUser,
   isMissingAuthProfileColumnError,
 } = await import('@/server/auth/user-sync')
@@ -151,4 +152,17 @@ test('isMissingAuthProfileColumnError recognizes postgres undefined column error
     true,
   )
   assert.equal(isMissingAuthProfileColumnError(new Error('connection refused')), false)
+})
+
+test('unchanged session profiles require no write', async (t) => {
+  const existing = buildFullAppUser()
+  const original = userDelegate.findUnique
+  Reflect.set(userDelegate, 'findUnique', async () => existing)
+  t.after(() => {
+    userDelegate.findUnique = original
+  })
+  replaceUserUpsert(t, async () => {
+    throw new Error('unexpected write')
+  })
+  assert.deepEqual(await readSessionUser(buildUser()), existing)
 })

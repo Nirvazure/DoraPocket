@@ -2,7 +2,8 @@
 
 import { useCallback } from 'react'
 import { useAuthenticatedToolActions } from '@/hooks/use-authenticated-tool-actions'
-import { useSaveRecommendationSessionActionMutation } from '@/lib/query/recommendation-evaluation'
+import { candidateUrl, type TurnActions } from '@/app/analyse/_domain/turn-actions'
+import type { AgentCandidate } from '@/shared/market/market-types'
 import type { ToolLookupFn } from '@/shared/market/tool-lookup'
 
 type UseDiscoveryWorkspaceActionsOptions = {
@@ -17,7 +18,8 @@ type UseDiscoveryWorkspaceActionsOptions = {
     message: string
     autoDismissMs?: number
   }) => void
-  getRecommendationSessionId?: () => string | null
+  turnActions: TurnActions | null
+  candidates?: AgentCandidate[]
 }
 
 export function useDiscoveryWorkspaceActions({
@@ -28,9 +30,9 @@ export function useDiscoveryWorkspaceActions({
   saveToolToPocket,
   markToolUsed,
   setSystemNotice,
-  getRecommendationSessionId,
+  turnActions,
+  candidates,
 }: UseDiscoveryWorkspaceActionsOptions) {
-  const sessionActionMutation = useSaveRecommendationSessionActionMutation()
   const { openTool, saveTool } = useAuthenticatedToolActions({
     authPending,
     isAuthenticated,
@@ -43,47 +45,28 @@ export function useDiscoveryWorkspaceActions({
   const onSaveCandidate = useCallback(
     (toolId: string) => {
       const saved = saveTool(toolId)
-      if (saved) {
-        const recommendationSessionId = getRecommendationSessionId?.()
-        if (recommendationSessionId) {
-          sessionActionMutation.mutate({
-            recommendationSessionId,
-            toolId,
-            action: 'saved',
-          })
-        }
-        return
-      }
-      if (authPending || !isAuthenticated) return
+      if (saved || authPending || !isAuthenticated) return
       setSystemNotice({
         level: 'critical',
         message: '暂时无法收进口袋，请稍后再试。',
         autoDismissMs: 2200,
       })
     },
-    [
-      authPending,
-      getRecommendationSessionId,
-      isAuthenticated,
-      saveTool,
-      sessionActionMutation,
-      setSystemNotice,
-    ],
+    [authPending, isAuthenticated, saveTool, setSystemNotice],
   )
 
   const onLaunchCandidate = useCallback(
     (toolId: string) => {
-      openTool(toolId)
-      const recommendationSessionId = getRecommendationSessionId?.()
-      if (recommendationSessionId) {
-        sessionActionMutation.mutate({
-          recommendationSessionId,
-          toolId,
-          action: 'opened',
+      const url = getTool(toolId)?.url ?? candidateUrl(toolId, candidates ?? [])
+      if (openTool(toolId, url)) turnActions?.record(toolId, 'opened')
+      else
+        setSystemNotice({
+          level: 'critical',
+          message: '工具地址无效，暂时无法打开。',
+          autoDismissMs: 2200,
         })
-      }
     },
-    [getRecommendationSessionId, openTool, sessionActionMutation],
+    [getTool, candidates, openTool, turnActions, setSystemNotice],
   )
 
   const onOpenExternalCandidate = useCallback(
@@ -94,7 +77,7 @@ export function useDiscoveryWorkspaceActions({
         window.open(parsed.toString(), '_blank', 'noopener,noreferrer')
         setSystemNotice({
           level: 'task',
-          message: '已打开外部建议，试用有效后可手动提交到 Tool Hub。',
+          message: '已打开外部建议，试用后可在我的口袋添加链接。',
           autoDismissMs: 2200,
         })
       } catch {

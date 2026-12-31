@@ -77,7 +77,6 @@ export function useAnalysisPageController(options: UseAnalysisPageControllerOpti
   const controllerMountedRef = useRef(false)
   const {
     clearRevealTimers,
-    startCoverRecommendation,
     requestRevealRecommendation,
     prepareNewAgentTurn,
     resetAnalysisFlowAfterError,
@@ -86,6 +85,7 @@ export function useAnalysisPageController(options: UseAnalysisPageControllerOpti
   const inputMode = inputModeOverride ?? userSettings?.defaultInputMode ?? 'text'
 
   const {
+    turnActions,
     selectedToolPayload,
     agentUiPayload,
     recommendationSessionId,
@@ -96,13 +96,13 @@ export function useAnalysisPageController(options: UseAnalysisPageControllerOpti
     resetRecommendationForReview,
     applyRandomDoorRecommendation,
     runAgentTurn,
+    retryAnalysis,
     revealNow,
     toggleDialogueExpanded,
   } = useAnalysisSession({
     userSettings,
     onPrepareAgentTurn: prepareNewAgentTurn,
     onAnalysisError: resetAnalysisFlowAfterError,
-    onCoverRecommendation: startCoverRecommendation,
     onRevealRecommendation: requestRevealRecommendation,
   })
 
@@ -129,25 +129,24 @@ export function useAnalysisPageController(options: UseAnalysisPageControllerOpti
   const getTool = useAnalysisToolLookup(agentUiPayload, selectedToolPayload)
 
   const saveToolToPocket = useCallback(
-    (input: { toolId: string; sourceQuestion?: string }) => {
-      saveToolToPocketMutation.mutate(input, {
-        onSuccess: () => {
-          setSystemNotice({
-            level: 'task',
-            message: SYSTEM_NOTICE_COPY.savedForLater,
-            autoDismissMs: 2200,
-          })
-        },
-        onError: () => {
-          setSystemNotice({
-            level: 'critical',
-            message: '收藏失败，请稍后再试。',
-            autoDismissMs: 2200,
-          })
-        },
-      })
+    async (input: { toolId: string; sourceQuestion?: string }) => {
+      try {
+        await saveToolToPocketMutation.mutateAsync(input)
+        turnActions?.record(input.toolId, 'saved')
+        setSystemNotice({
+          level: 'task',
+          message: SYSTEM_NOTICE_COPY.savedForLater,
+          autoDismissMs: 2200,
+        })
+      } catch {
+        setSystemNotice({
+          level: 'critical',
+          message: '收藏失败，请稍后再试。',
+          autoDismissMs: 2200,
+        })
+      }
     },
-    [saveToolToPocketMutation, setSystemNotice],
+    [saveToolToPocketMutation, setSystemNotice, turnActions],
   )
 
   const workspaceActions = useDiscoveryWorkspaceActions({
@@ -158,7 +157,8 @@ export function useAnalysisPageController(options: UseAnalysisPageControllerOpti
     saveToolToPocket,
     markToolUsed: markToolUsedMutation.mutate,
     setSystemNotice,
-    getRecommendationSessionId: () => useStore.getState().recommendationSessionId,
+    turnActions,
+    candidates: agentUiPayload?.candidates,
   })
 
   useLayoutEffect(() => {
@@ -196,6 +196,9 @@ export function useAnalysisPageController(options: UseAnalysisPageControllerOpti
     }
     const scheduleFlow = (flow: AnalysisFlow) => {
       runAfterMount(() => {
+        // The stream may have advanced before this deferred update.
+        const current = useStore.getState().analysisFlow
+        if (flow === workingFlow && (current.progress || shouldPreserveTurnFlow(current))) return
         setAnalysisFlow(flow)
       })
     }
@@ -300,7 +303,7 @@ export function useAnalysisPageController(options: UseAnalysisPageControllerOpti
   )
 
   const canSendText = textFallback.trim().length > 0
-  const canSkipVoice = appState === 'speaking' && resolvedAnalysisFlow.beat === 'cover'
+  const canSkipVoice = appState === 'speaking'
   const promptPlaceholder = PAGE_COPY.analysis.promptPlaceholder
   const setInputMode = useCallback(
     (next: SetStateAction<InputMode>) => {
@@ -347,6 +350,7 @@ export function useAnalysisPageController(options: UseAnalysisPageControllerOpti
     holdToTalkStart,
     holdToTalkEnd,
     cancelVoiceInput,
+    retryAnalysis,
     revealNow,
     toggleDialogueExpanded,
     handleQuickReply,

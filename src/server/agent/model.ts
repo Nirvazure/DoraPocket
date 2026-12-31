@@ -47,11 +47,30 @@ export async function invokeModel(
   input: string,
   systemPrompt: string,
   temperature = 0.4,
+  timeoutMs = MODEL_REQUEST_TIMEOUT_MS,
 ): Promise<string> {
   const model = createModel(temperature)
-  const response = await model.invoke([
-    { role: 'system', content: systemPrompt },
-    { role: 'user', content: input },
-  ])
+  const response = await model.invoke(
+    [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: input },
+    ],
+    { signal: AbortSignal.timeout(timeoutMs) },
+  )
   return chunkToText(response.content).trim()
+}
+
+export async function* streamModel(input: string, systemPrompt: string, temperature: number) {
+  const model = createModel(temperature)
+  const chunks = await model.stream(
+    [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: input },
+    ],
+    { signal: AbortSignal.timeout(10_000) },
+  )
+  for await (const chunk of chunks) {
+    const text = chunkToText(chunk.content)
+    if (text) yield text
+  }
 }

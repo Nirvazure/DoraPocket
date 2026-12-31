@@ -21,7 +21,7 @@ export function createOpenToolHandler(
 ) {
   return (toolId: string, url?: string | null) => {
     const resolvedUrl = url ?? options.getTool?.(toolId)?.url
-    openToolById(toolId, options.markToolUsed, { url: resolvedUrl })
+    return openToolById(toolId, options.markToolUsed, { url: resolvedUrl })
   }
 }
 
@@ -51,7 +51,7 @@ export function useAuthenticatedToolActions(options: AuthenticatedToolActionsOpt
 
   const openTool = useCallback(
     (toolId: string, url?: string | null) => {
-      createOpenToolHandler({ markToolUsed, getTool })(toolId, url)
+      return createOpenToolHandler({ markToolUsed, getTool })(toolId, url)
     },
     [getTool, markToolUsed],
   )

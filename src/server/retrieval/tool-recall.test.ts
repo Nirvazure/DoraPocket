@@ -15,7 +15,7 @@ mock.module('@/server/retrieval/tool-embedding', {
     searchToolsByEmbedding: async () => new Map(),
   },
 })
-const { recallToolMatches } = await import('./tool-recall')
+const { recallToolMatches, recallToolMatchesFromCatalog } = await import('./tool-recall')
 
 test('recall always attempts vectors, even if a legacy environment flag disables them', async (t) => {
   const original = { ...process.env }
@@ -33,4 +33,13 @@ test('missing query embeddings still allow keyword recall to complete', async ()
   const result = await recallToolMatches('find a tool', [], {})
   assert.deepEqual(result.matches, [])
   assert.equal(result.recallSummary?.vectorCount, 0)
+})
+
+test('query embedding starts without waiting for the catalog', async () => {
+  const before = embeddings
+  const snapshot = Promise.withResolvers<{ rankOpts: Record<string, never>; tools: [] }>()
+  const pending = recallToolMatchesFromCatalog('find a tool', snapshot.promise)
+  assert.equal(embeddings, before + 1)
+  snapshot.resolve({ rankOpts: {}, tools: [] })
+  assert.deepEqual((await pending).matches, [])
 })

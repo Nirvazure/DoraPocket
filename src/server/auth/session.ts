@@ -10,20 +10,12 @@ export type DoraSessionPayload = {
   expiresAt?: number | null
 }
 
-function toSessionPayload(user: SupabaseUser): DoraSessionPayload {
+export function toSessionPayload(user: SupabaseUser): DoraSessionPayload {
   return {
     supabaseUserId: user.id,
     email: user.email?.trim() || null,
     expiresAt: typeof user.app_metadata?.exp === 'number' ? user.app_metadata.exp : null,
   }
-}
-
-export async function getSupabaseSessionPayload(): Promise<DoraSessionPayload | null> {
-  if (!isSupabasePublicConfigAvailable()) return null
-  const supabase = await createSupabaseServerClient()
-  const { data, error } = await supabase.auth.getUser()
-  if (error || !data.user) return null
-  return toSessionPayload(data.user)
 }
 
 export async function getSupabaseCurrentUser(): Promise<SupabaseUser | null> {

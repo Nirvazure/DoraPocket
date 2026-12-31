@@ -21,7 +21,7 @@ const REASON_TEMPLATES = [
   (tool: ToolItem) =>
     tool.tags.length > 0
       ? `它的标签里有 ${tool.tags.slice(0, 2).join('、')}，很适合随机开一把。`
-      : `它是一个比较稳的 Tool Hub 选择，适合当作今天的起点。`,
+      : `这是抽屉里的一款工具，今天可以从它开始。`,
 ]
 
 export function isRandomDoorEligible(tool: Pick<ToolItem, 'status' | 'url' | 'placement'>) {

@@ -25,12 +25,13 @@ export function validateEmbedding(embedding: number[]): void {
 async function embedText(
   text: string,
   config: EmbeddingConfig = EMBEDDING_CONFIG,
+  timeoutMs = 30_000,
 ): Promise<number[] | null> {
   const apiKey = process.env.QWEN_API_KEY?.trim()
   if (!apiKey) throw new Error('QWEN_API_KEY is required')
   const response = await fetch(`${QWEN_BASE_URL}/embeddings`, {
     method: 'POST',
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(timeoutMs),
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: config.model,
@@ -105,7 +106,7 @@ export async function syncToolEmbedding(
 
 export async function embedQuery(text: string): Promise<number[] | null> {
   try {
-    return await embedText(text)
+    return await embedText(text, EMBEDDING_CONFIG, 2_500)
   } catch {
     return null
   }

@@ -16,13 +16,16 @@ import {
 } from '@/shared/discovery/recommendation-preferences'
 import { buildClarifyQuestion, resolveClarifyOutcome } from '@/server/agent/clarify'
 import { resolveQuickReplies } from '@/server/agent/quick-replies'
-import { DORA_PROMPT, invokeModel } from '@/server/agent/model'
+import { DORA_PROMPT, streamModel } from '@/server/agent/model'
 import {
   buildAgentUiPayload,
   buildRankedCandidates,
+  recallCandidates,
+  type MarketSource,
   defaultSelectionReason,
 } from '@/server/agent/ui-payload'
-import { chunkResponseText } from '@/server/agent/stream'
+import { createEmptyMarketContext } from '@/shared/market/market-defaults'
+import type { ToolRecallResult } from '@/server/retrieval/tool-recall'
 import { buildDiscoveryResponsePrompt } from '@/server/agent/prompts'
 import { resolveConversationTask } from '@/server/agent/task-frame'
 
@@ -34,6 +37,7 @@ async function rankTask(
   marketContext: MarketContext,
   recommendationMode: RecommendationMode,
   recommendationPreferences: RecommendationPreferences,
+  recalled: ToolRecallResult,
 ) {
   const {
     candidates,
@@ -47,6 +51,7 @@ async function rankTask(
     taskFrame,
     recommendationMode,
     recommendationPreferences,
+    recalled,
   )
 
   const selectedTool: SelectedTool =
@@ -102,7 +107,7 @@ export type PocketStreamEvent =
 
 export async function* streamPocketGraph(
   message: string,
-  marketContext: MarketContext,
+  source: MarketSource,
   explanationMode: ExplanationMode = 'standard',
   clarificationInput?: ClarificationGraphInput,
   recommendationMode: RecommendationMode = DEFAULT_RECOMMENDATION_MODE,
@@ -136,7 +141,7 @@ export async function* streamPocketGraph(
       null,
       [],
       question,
-      marketContext,
+      typeof source === 'function' ? createEmptyMarketContext() : source,
       null,
       null,
       normalizedRecommendationMode,
@@ -155,6 +160,7 @@ export async function* streamPocketGraph(
   }
 
   yield { type: 'progress', stage: 'recalling' }
+  const { marketContext, recalled } = await recallCandidates(query, source)
   yield { type: 'progress', stage: 'ranking' }
   const { selectedTool, uiPayload: classifiedUi } = await rankTask(
     query,
@@ -162,6 +168,7 @@ export async function* streamPocketGraph(
     marketContext,
     normalizedRecommendationMode,
     normalizedRecommendationPreferences,
+    recalled,
   )
   const uiPayload: AgentUiPayload = {
     ...classifiedUi,
@@ -169,25 +176,32 @@ export async function* streamPocketGraph(
   }
   yield { type: 'meta', selected_tool: selectedTool, ui_payload: uiPayload }
 
-  let text: string
+  let text = ''
   if (uiPayload.candidates.length === 0) {
     text = uiPayload.selectionReason
+    yield { type: 'delta', text }
   } else {
     const promptInput = buildDiscoveryResponsePrompt({
       message: query,
       uiPayload,
       explanationMode,
     })
-    text = await invokeModel(promptInput, DORA_PROMPT, 0.35).catch(() => {
+    try {
+      for await (const chunk of streamModel(promptInput, DORA_PROMPT, 0.35)) {
+        text += chunk
+        yield { type: 'delta', text: chunk }
+      }
+    } catch (error) {
+      console.warn('[chat] explanation fallback', error instanceof Error ? error.name : 'unknown')
+      // Never persist a truncated explanation as the final answer.
+      text = ''
+    }
+    if (!text.trim()) {
       const candidate = uiPayload.candidates[0]
-      return `我先把候选收束到「${candidate.title}」。${uiPayload.selectionReason} 你可以先按这个方向试一次，再根据结果继续校准。`
-    })
+      text = `我先把候选收束到「${candidate.title}」。${uiPayload.selectionReason} 你可以先按这个方向试一次，再根据结果继续校准。`
+    }
   }
-
   yield { type: 'progress', stage: 'ready' }
-  for (const chunk of chunkResponseText(text)) {
-    yield { type: 'delta', text: chunk }
-  }
   yield {
     type: 'done',
     text,

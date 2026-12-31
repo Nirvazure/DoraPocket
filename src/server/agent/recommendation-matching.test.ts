@@ -33,7 +33,13 @@ mock.module(new URL('../retrieval/tool-recall.ts', import.meta.url).href, {
   namedExports: { recallToolMatchesFromCatalog: recall },
 })
 mock.module(new URL('./model.ts', import.meta.url).href, {
-  namedExports: { DORA_PROMPT: 'Test system prompt', invokeModel },
+  namedExports: {
+    DORA_PROMPT: 'Test system prompt',
+    invokeModel,
+    streamModel: async function* () {
+      yield '解释'
+    },
+  },
 })
 
 const { buildRankedCandidates } = await import('./ui-payload')
@@ -84,7 +90,7 @@ test('cloud request with three unrelated high-retrieval tools produces no recomm
   assert.ok(done?.type === 'done')
   assert.deepEqual(done.ui_payload.candidates, [])
   assert.equal(done.selected_tool, null)
-  assert.equal(done.text, '当前库中未找到达到 90% 匹配度的工具。')
+  assert.equal(done.text, '抽屉中未找到达到 90% 匹配度的工具。')
   assert.equal(done.ui_payload.evaluationPrompt, undefined)
   assert.equal(invokeModel.mock.callCount(), 1)
 })
@@ -240,7 +246,7 @@ test('clarification retains the original cloud task and mandatory conditions at 
   assert.match(prompt, /用户最新补充：免费优先/)
   const done = events.at(-1)
   assert.ok(done?.type === 'done')
-  assert.equal(done.text, '当前库中未找到达到 90% 匹配度的工具。')
+  assert.equal(done.text, '抽屉中未找到达到 90% 匹配度的工具。')
 })
 
 test('recall and ranking receive the same corrected task, without options from questions', async () => {
@@ -354,4 +360,23 @@ test('free-first remains a preference instead of a mandatory free-only condition
     invokeModel.mock.calls[0].arguments[0],
     /免费优先、中文优先等软偏好影响评分，但不直接否决/,
   )
+})
+
+test('clarifications skip loading the catalog and private context', async () => {
+  const load = mock.fn(async () => ({ marketContext: createEmptyMarketContext(), tools: [] }))
+  const events = await Array.fromAsync(streamPocketGraph('推荐一个 AI 工具', load))
+  assert.ok(events.some((event) => event.type === 'clarify'))
+  assert.equal(load.mock.callCount(), 0)
+})
+test('ranking progress follows the actual catalog read', async () => {
+  const events: string[] = []
+  recall.mock.mockImplementation(async () => {
+    events.push('retrieved')
+    return { matches, recallSummary: null }
+  })
+  for await (const event of streamPocketGraph('压缩 PDF', createEmptyMarketContext())) {
+    if (event.type === 'progress') events.push(event.stage)
+  }
+  assert.ok(events.indexOf('retrieved') > events.indexOf('recalling'))
+  assert.ok(events.indexOf('ranking') > events.indexOf('retrieved'))
 })

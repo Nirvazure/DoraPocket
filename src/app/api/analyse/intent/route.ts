@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { invokeModel } from '@/server/agent/model'
 import {
   inferStarterIntakeFromText,
@@ -5,9 +6,7 @@ import {
   type StarterIntakeDraft,
 } from '@/shared/discovery/starter-intake'
 
-type IntentRequestBody = {
-  text?: string
-}
+const intentRequest = z.object({ text: z.string().trim().min(1) })
 
 type IntentResponseBody = {
   draft: StarterIntakeDraft
@@ -35,26 +34,26 @@ function responseJson(body: IntentResponseBody, status = 200) {
 }
 
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => ({}))) as IntentRequestBody
-  const text = body.text?.trim()
-
-  if (!text) {
+  const parsed = intentRequest.safeParse(await request.json().catch(() => null))
+  if (!parsed.success) {
     return new Response(JSON.stringify({ error: 'text is required' }), {
       status: 400,
       headers: { 'Content-Type': 'application/json; charset=utf-8' },
     })
   }
 
+  const { text } = parsed.data
   try {
-    const modelText = await invokeModel(text, INTENT_SYSTEM_PROMPT, 0.1)
+    const modelText = await invokeModel(text, INTENT_SYSTEM_PROMPT, 0.1, 5_000)
     const draft = parseStarterIntakeDraftJson(modelText, text, 'model')
     return responseJson({ draft, source: 'model' })
   } catch (error) {
+    console.warn('[intent] local fallback', error instanceof Error ? error.name : 'UnknownError')
     const draft = inferStarterIntakeFromText(text)
     return responseJson({
       draft,
       source: 'fallback',
-      warning: error instanceof Error ? error.message : String(error),
+      warning: '暂时无法连接分析服务，已使用本地识别。',
     })
   }
 }

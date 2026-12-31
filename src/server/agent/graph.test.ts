@@ -64,10 +64,24 @@ const invokeModel = mock.fn<
   (input: string, systemPrompt: string, temperature: number) => Promise<string>
 >(async () => reply)
 mock.module(new URL('./ui-payload.ts', import.meta.url).href, {
-  namedExports: { ...payloadHelpers, buildRankedCandidates: rank },
+  namedExports: {
+    ...payloadHelpers,
+    buildRankedCandidates: rank,
+    recallCandidates: async () => ({
+      marketContext,
+      recalled: { matches: [], recallSummary: null },
+    }),
+  },
 })
 mock.module(new URL('./model.ts', import.meta.url).href, {
-  namedExports: { DORA_PROMPT: '固定系统提示词', invokeModel },
+  namedExports: {
+    DORA_PROMPT: '固定系统提示词',
+    streamModel: async function* (...args: Parameters<typeof invokeModel>) {
+      const text = await invokeModel(...args)
+      yield text.slice(0, 8)
+      yield text.slice(8)
+    },
+  },
 })
 const { streamPocketGraph } = await import('@/server/agent/graph')
 
@@ -94,14 +108,14 @@ test('direct recommendation preserves progress, selected tool, chunks, and compl
     'recalling',
     'ranking',
     'meta',
+    'delta',
+    'delta',
     'ready',
-    'delta',
-    'delta',
     'done',
   ])
   assert.deepEqual(
     events.filter((event) => event.type === 'delta').map((event) => event.text),
-    [reply.slice(0, 24), reply.slice(24)],
+    [reply.slice(0, 8), reply.slice(8)],
   )
   const done = events.at(-1)
   assert.ok(done?.type === 'done')
@@ -112,7 +126,7 @@ test('direct recommendation preserves progress, selected tool, chunks, and compl
     [
       '用户问题：压缩 PDF',
       '任务模式：discover',
-      '推荐范围：仅找库中',
+      '推荐范围：仅搜抽屉',
       '缺失参数：无',
       '推荐理由：固定排序理由',
       '决策摘要：这次先试 Fixture Tool。',
@@ -125,8 +139,8 @@ test('direct recommendation preserves progress, selected tool, chunks, and compl
       '只能解释上述已经通过评估的候选工具；不得从用户投稿、常识或外部知识新增推荐。数量不足时不得凑数。',
       '解释风格：保持 DoraPocket 默认表达，先结论、再理由、再动作；解释适中，不要过度扩写。',
       '请输出：一句结论 + 最值得先用的工具 + 简短理由 + 代价或边界 + 下一步动作。不要堆列表，不要暴露内部 ID。',
-      '如果首选是 Hub 外建议，必须明确说它当前不在 Tool Hub，不能说成已收录、可评价、可自动沉淀；下一步只能建议先打开试用，确认有效后再手动提交到 Tool Hub。',
-      '如果出现 Hub 外建议，提醒用户 URL、价格和当前可用性需要自行核验。',
+      '如果首选是 外部建议，必须明确说它当前不在抽屉中，不能说成已收录、可评价、可自动沉淀；下一步只能建议先打开试用，确认有效后可保存到口袋并自行决定是否公开。',
+      '如果出现 外部建议，提醒用户 URL、价格和当前可用性需要自行核验。',
     ].join('\n'),
     '固定系统提示词',
     0.35,
@@ -168,7 +182,7 @@ test('empty market results produce a deterministic threshold message without mod
   assert.ok(done?.type === 'done')
   assert.deepEqual(done.ui_payload.candidates, [])
   assert.equal(done.selected_tool, null)
-  assert.equal(done.text, '当前库中未找到达到 90% 匹配度的工具。')
+  assert.equal(done.text, '抽屉中未找到达到 90% 匹配度的工具。')
   assert.equal(invokeModel.mock.callCount(), 0)
 })
 
@@ -361,7 +375,7 @@ test('empty results remain deterministic even when the explanation model is unav
   const events = await collect('压缩 PDF', marketContext)
   const done = events.at(-1)
   assert.ok(done?.type === 'done')
-  assert.equal(done.text, '当前库中未找到达到 80% 匹配度的工具。')
+  assert.equal(done.text, '抽屉中未找到达到 80% 匹配度的工具。')
   assert.equal(done.selected_tool, null)
   assert.equal(invokeModel.mock.callCount(), 0)
 })
@@ -370,7 +384,7 @@ test('external suggestions remain unselected and preserve the prompt boundary', 
   const external = {
     ...candidate,
     candidateType: 'external_suggestion' as const,
-    externalBoundary: '当前不在 Tool Hub',
+    externalBoundary: '当前不在抽屉中',
   }
   rank.mock.mockImplementation(async () => ({
     ...rankResult,
@@ -383,7 +397,7 @@ test('external suggestions remain unselected and preserve the prompt boundary', 
   assert.ok(done?.type === 'done')
   assert.equal(done.selected_tool, null)
   assert.deepEqual(done.ui_payload.candidates, [external])
-  assert.match(invokeModel.mock.calls[0].arguments[0], /边界：当前不在 Tool Hub/)
+  assert.match(invokeModel.mock.calls[0].arguments[0], /边界：当前不在抽屉中/)
 })
 
 test('ranking rejection propagates after ranking progress, with no misleading done', async () => {

@@ -6,10 +6,11 @@ export function openToolById(
   markToolUsed: MarkToolUsed,
   options?: { url?: string | null },
 ): boolean {
-  const url = options?.url?.trim() || null
-  if (!url) return false
+  const url = URL.parse(options?.url?.trim() ?? '')
+  if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password)
+    return false
   markToolUsed({ toolId })
-  window.open(url, '_blank', 'noopener,noreferrer')
+  window.open(url.href, '_blank', 'noopener,noreferrer')
   return true
 }
 

@@ -9,6 +9,7 @@ import {
   normalizeRecommendationPreferences,
   type RecommendationPreferences,
 } from '@/shared/discovery/recommendation-preferences'
+import type { ToolRecallResult } from '@/server/retrieval/tool-recall'
 import { type ToolItem } from '@/shared/market/tool-registry'
 import type {
   AgentCandidate,
@@ -57,11 +58,11 @@ export function defaultSelectionReason(
   minMatchScore = DEFAULT_RECOMMENDATION_PREFERENCES.minMatchScore,
 ): string {
   if (primaryCandidate?.candidateType === 'external_suggestion') {
-    return `${primaryCandidate.title} 是 Hub 外建议：当前 Tool Hub 没有更贴合的沉淀工具，先试这个外部工具更直接。`
+    return `${primaryCandidate.title} 是 外部建议：抽屉里没有更贴合的工具，先试这个外部工具更直接。`
   }
   if (!topTool) {
     return recommendationMode === 'market'
-      ? `当前库中未找到达到 ${minMatchScore}% 匹配度的工具。`
+      ? `抽屉中未找到达到 ${minMatchScore}% 匹配度的工具。`
       : `当前未找到达到 ${minMatchScore}% 匹配度的工具。`
   }
   if (taskFrame.mode === 'discover') {
@@ -76,7 +77,7 @@ export function buildRecommendedActions(
   primaryCandidate?: AgentCandidate | null,
 ): string[] {
   if (primaryCandidate?.candidateType === 'external_suggestion') {
-    return ['打开外部工具', '试用后判断是否有效', '如有效再提交到 Tool Hub']
+    return ['打开外部工具', '试用后判断是否有效', '确认有效后可保存到口袋并自行决定是否公开']
   }
   if (!topTool) return ['继续澄清目标', '缩小任务范围', '换个说法再搜一轮']
   const actions = ['打开工具', '收入口袋']
@@ -93,8 +94,8 @@ export function buildSelectionSignals(
 ): string[] {
   if (primaryCandidate?.candidateType === 'external_suggestion') {
     return [
-      'Hub 外建议',
-      primaryCandidate.externalBoundary ?? '当前不在 Tool Hub，不能直接沉淀市场反馈。',
+      '外部建议',
+      primaryCandidate.externalBoundary ?? '当前不在抽屉中，暂时无法评价。',
     ].slice(0, 5)
   }
   if (!topTool) return []
@@ -246,11 +247,36 @@ export function formatCandidateLines(candidates: AgentCandidate[]): string {
     .map((candidate, index) => {
       const boundary =
         candidate.candidateType === 'external_suggestion'
-          ? `｜边界：${candidate.externalBoundary ?? '不在 Tool Hub，不能直接沉淀市场反馈'}`
+          ? `｜边界：${candidate.externalBoundary ?? '不在抽屉中，暂时无法评价'}`
           : ''
       return `${index + 1}. ${candidate.title}｜来源：${candidate.sourceLabel}｜理由：${candidate.reason}${boundary}`
     })
     .join('\n')
+}
+
+export type MarketSource =
+  | MarketContext
+  | (() => Promise<{ marketContext: MarketContext; tools: ToolItem[] }>)
+
+export async function recallCandidates(userText: string, source: MarketSource) {
+  const { recallToolMatchesFromCatalog } = await import('@/server/retrieval/tool-recall')
+  const snapshot: Promise<{ marketContext: MarketContext; tools?: ToolItem[] }> =
+    typeof source === 'function' ? source() : Promise.resolve({ marketContext: source })
+  try {
+    const [{ marketContext }, recalled] = await Promise.all([
+      snapshot,
+      recallToolMatchesFromCatalog(
+        userText,
+        snapshot.then(({ marketContext, tools }) => ({
+          tools,
+          rankOpts: marketSignalsFromContext(marketContext),
+        })),
+      ),
+    ])
+    return { marketContext, recalled }
+  } catch (error) {
+    throw new Error('本次无法读取工具库，请稍后重试。', { cause: error })
+  }
 }
 
 export async function buildRankedCandidates(
@@ -259,13 +285,10 @@ export async function buildRankedCandidates(
   taskFrame?: AgentTaskFrame,
   recommendationMode: RecommendationMode = DEFAULT_RECOMMENDATION_MODE,
   recommendationPreferences: RecommendationPreferences = DEFAULT_RECOMMENDATION_PREFERENCES,
+  recall?: ToolRecallResult,
 ) {
-  const { recallToolMatchesFromCatalog } = await import('@/server/retrieval/tool-recall')
-  const { matches: initialMatches, recallSummary } = await recallToolMatchesFromCatalog(userText, {
-    ...marketSignalsFromContext(marketContext),
-  }).catch((error: unknown) => {
-    throw new Error('本次无法读取工具库，请稍后重试。', { cause: error })
-  })
+  const { matches: initialMatches, recallSummary } =
+    recall ?? (await recallCandidates(userText, marketContext)).recalled
   const { judgeToolRecommendations } = await import('@/server/agent/tool-rerank')
   const judgement = await judgeToolRecommendations(userText, initialMatches, recommendationMode)
   const externalCandidates = judgement.externalSuggestions ?? []

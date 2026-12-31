@@ -71,7 +71,7 @@ test('market mode filters model-generated external suggestions', async () => {
   assert.equal(result.preferExternal, false)
   assert.match(
     String(invokeModel.mock.calls[0].arguments[0]),
-    /仅找库中模式禁止生成 externalSuggestions/,
+    /仅搜抽屉模式禁止生成 externalSuggestions/,
   )
 })
 

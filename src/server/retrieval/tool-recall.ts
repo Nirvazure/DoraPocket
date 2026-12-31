@@ -33,11 +33,12 @@ export async function recallToolMatches(
   userText: string,
   tools: ToolItem[],
   rankOpts: RankOpts,
+  query = embedQuery(userText),
 ): Promise<ToolRecallResult> {
   const keywordMatches = rankToolItems(tools, userText, rankOpts).slice(0, KEYWORD_LIMIT)
 
   let vectorSimilarity = new Map<string, number>()
-  const queryEmbedding = await embedQuery(userText)
+  const queryEmbedding = await query
   if (queryEmbedding) {
     try {
       vectorSimilarity = await searchToolsByEmbedding(queryEmbedding, VECTOR_LIMIT)
@@ -76,8 +77,9 @@ export async function recallToolMatches(
 
 export async function recallToolMatchesFromCatalog(
   userText: string,
-  rankOpts: RankOpts,
+  snapshot: Promise<{ rankOpts: RankOpts; tools?: ToolItem[] }>,
 ): Promise<ToolRecallResult> {
-  const tools = await listActiveToolItems()
-  return recallToolMatches(userText, tools, rankOpts)
+  const query = embedQuery(userText)
+  const { rankOpts, tools } = await snapshot
+  return recallToolMatches(userText, tools ?? (await listActiveToolItems()), rankOpts, query)
 }

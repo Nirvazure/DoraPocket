@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnalysisInteractionDock } from '@/app/analyse/_components/discovery/analysis-interaction-dock'
 import type { DoraBottomInteractionZoneProps } from '@/app/analyse/_components/interaction/dora-bottom-interaction-zone'
+import { Button } from '@/components/ui/button'
 import { CompactDecisionPanel } from '@/app/analyse/_components/discovery/compact-decision-panel'
 import {
   isStepDone,
@@ -177,17 +178,36 @@ export const DiscoveryWorkspace = forwardRef<DiscoveryWorkspaceHandle, Discovery
           <ScrollArea className="min-h-0 flex-1 px-3 pt-2 pb-4 sm:px-4 sm:pb-4">
             <div className="flex min-h-full w-full flex-col gap-3">
               {activePanelStep === 3 ? (
-                <CompactDecisionPanel
-                  payload={agentPayload}
-                  selectedToolPayload={selectedToolPayload}
-                  analysisFlow={analysisFlow}
-                  getTool={getTool}
-                  explanationMode={explanationMode}
-                  onSaveCandidate={onSaveCandidate}
-                  onLaunchCandidate={onLaunchCandidate}
-                  onOpenExternalCandidate={onOpenExternalCandidate}
-                  recommendationSessionId={recommendationSessionId}
-                />
+                <>
+                  <CompactDecisionPanel
+                    payload={agentPayload}
+                    selectedToolPayload={selectedToolPayload}
+                    analysisFlow={analysisFlow}
+                    getTool={getTool}
+                    explanationMode={explanationMode}
+                    onSaveCandidate={onSaveCandidate}
+                    onLaunchCandidate={onLaunchCandidate}
+                    onOpenExternalCandidate={onOpenExternalCandidate}
+                    recommendationSessionId={recommendationSessionId}
+                  />
+                  {showRecommendationActions &&
+                  agentPayload?.candidates.length &&
+                  sessionDock?.botResponse ? (
+                    <section className="rounded-xl border border-border/50 bg-white p-4 text-sm leading-relaxed">
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <h3 className="font-semibold">推荐说明</h3>
+                        {sessionDock.canSkipVoice ? (
+                          <Button variant="outline" size="sm" onClick={sessionDock.onRevealNow}>
+                            停止语音
+                          </Button>
+                        ) : null}
+                      </div>
+                      <p className="whitespace-pre-wrap break-words text-muted-foreground">
+                        {sessionDock.botResponse}
+                      </p>
+                    </section>
+                  ) : null}
+                </>
               ) : activePanelStep === 1 ? (
                 <WhereToStartSection
                   actionsEnabled={starterActionsEnabled}

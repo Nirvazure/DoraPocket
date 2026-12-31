@@ -1,15 +1,10 @@
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { Clock3, Compass, Languages, PackageOpen, Search, Sparkles, Wand2 } from 'lucide-react'
 import {
   resolvePocketBarCopy,
   type AnalysisFlow,
 } from '@/app/analyse/_domain/analysis-stage-content'
-
-const pocketLines = [
-  '口袋里有很多选择，Dora 正在替你筛掉不合适的。',
-  '先别急着拿出来，这次要找的是最顺手的那个。',
-  '快摸到了，正在确认它是不是适合这次任务。',
-]
 
 const inspectionRails = [
   [
@@ -32,6 +27,11 @@ type RecommendationWaitingPanelProps = {
 
 export function RecommendationWaitingPanel({ analysisFlow }: RecommendationWaitingPanelProps) {
   const copy = resolvePocketBarCopy(analysisFlow)
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 9000)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   return (
     <section className="relative flex min-h-[clamp(28rem,64vh,46rem)] flex-1 overflow-hidden rounded-[1.35rem] border border-primary/15 bg-white p-4 shadow-xl shadow-primary/5 sm:p-6">
@@ -54,7 +54,10 @@ export function RecommendationWaitingPanel({ analysisFlow }: RecommendationWaiti
             <p className="text-3xl font-black tracking-normal text-foreground sm:text-4xl">
               正在翻找最合适的道具
             </p>
-            <p className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground sm:text-base">
+            <p
+              role="status"
+              className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground sm:text-base"
+            >
               <PackageOpen className="h-4 w-4 text-sky-600" />
               {copy.title} · {copy.detail}
             </p>
@@ -121,17 +124,13 @@ export function RecommendationWaitingPanel({ analysisFlow }: RecommendationWaiti
         <div className="relative overflow-hidden rounded-[1.15rem] border border-white/80 bg-white/75 px-4 py-3 shadow-sm backdrop-blur-sm">
           <div className="flex items-center gap-2 text-xs font-black text-sky-700">
             <Compass className="h-4 w-4" />
-            正在把候选道具排成更靠谱的顺序
+            {slow ? '比平时稍久，分析仍在继续' : '推荐工具会在评估完成后立即显示'}
           </div>
-          <div className="mt-3 h-7 overflow-hidden text-sm font-semibold text-slate-600">
-            <div className="animate-dp-pocket-line-roll space-y-2">
-              {[...pocketLines, pocketLines[0]].map((line, index) => (
-                <p key={`${line}-${index}`} className="h-7 leading-7">
-                  {line}
-                </p>
-              ))}
-            </div>
-          </div>
+          <p className="mt-3 text-sm font-semibold text-slate-600">
+            {slow
+              ? '无需重新提交，推荐说明和语音会在结果之后补充。'
+              : '先核对任务和必要条件，再按匹配度筛选。'}
+          </p>
         </div>
       </div>
     </section>

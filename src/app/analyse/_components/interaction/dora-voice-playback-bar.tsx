@@ -46,8 +46,8 @@ export function DoraVoicePlaybackBar({
               size="icon-sm"
               className="shrink-0 rounded-full border-border/70 bg-white"
               onClick={onSkip}
-              aria-label="停止语音并直接揭晓"
-              title="停止语音并直接揭晓"
+              aria-label="停止语音"
+              title="停止语音"
             >
               <VolumeX className="h-4 w-4" />
             </Button>
