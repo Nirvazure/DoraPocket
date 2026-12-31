@@ -1,7 +1,7 @@
 .cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
+  gap: 0.75rem 1rem;
 }
 @media (min-width: 640px) {
   .cards {
@@ -25,31 +25,6 @@
     scrollbar-color: #cbd5e1 transparent;
     font-size: 1rem;
   }
-  .cards > article {
-    container-type: size;
-    min-height: 0;
-    padding: 0.875rem;
-    gap: 0.5rem;
-  }
-  .cards[data-compact='yes'] > article {
-    padding-block: 0.65rem;
-    gap: 0.25rem;
-  }
-  .cards > article > header {
-    min-width: 0;
-  }
-  .cards > article > footer {
-    padding-top: 0.5rem;
-  }
-  .cards > article > div {
-    flex-wrap: nowrap;
-    overflow: hidden;
-  }
-  @container (height < 190px) {
-    .cards > article h3 {
-      -webkit-line-clamp: 1;
-    }
-  }
   .footer {
     display: flex;
     align-items: center;
@@ -58,8 +33,6 @@
     min-height: 2.625rem;
     border-top: 1px solid #e2e8f0;
     padding-top: 0.625rem;
-    /* Keep page controls clear of the fixed submit button. */
-    padding-right: 4rem;
   }
 }
 @media (min-width: 1280px) {

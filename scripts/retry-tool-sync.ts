@@ -2,25 +2,20 @@ import 'dotenv/config'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { prisma } from '../src/server/db/prisma'
-import { syncToolArtifacts } from '../src/server/market/sync-tool-artifacts'
+import { syncToolEmbedding } from '../src/server/retrieval/tool-embedding'
 
 type RetryDeps = {
   env: Record<string, string | undefined>
   findTool: (toolId: string) => Promise<{ id: string; status: string } | null>
-  syncArtifacts: (toolId: string) => Promise<{ embeddingSynced: boolean; faviconSynced: boolean }>
+  syncEmbedding: (toolId: string) => Promise<boolean>
 }
 
-const requiredConfig = [
-  'DATABASE_URL',
-  'QWEN_API_KEY',
-  'SUPABASE_URL',
-  'SUPABASE_SECRET_KEY',
-] as const
+const requiredConfig = ['DATABASE_URL', 'QWEN_API_KEY'] as const
 
 export async function retryToolSync(
   args: string[],
   deps: Partial<RetryDeps> = {},
-): Promise<{ toolId: string; embeddingSynced: boolean; faviconSynced: boolean }> {
+): Promise<{ toolId: string; embeddingSynced: boolean }> {
   if (args.length !== 2 || args[0] !== '--tool-id' || !args[1]?.trim()) {
     throw new Error('Usage: yarn retry:tool-sync --tool-id <tool-id>')
   }
@@ -41,8 +36,8 @@ export async function retryToolSync(
   if (!tool) throw new Error('Tool ' + toolId + ' not found')
   if (tool.status !== 'active') throw new Error('Tool ' + toolId + ' is not active')
 
-  const result = await (deps.syncArtifacts ?? syncToolArtifacts)(toolId)
-  return { toolId, ...result }
+  const result = await (deps.syncEmbedding ?? syncToolEmbedding)(toolId)
+  return { toolId, embeddingSynced: result }
 }
 
 export async function runCli(

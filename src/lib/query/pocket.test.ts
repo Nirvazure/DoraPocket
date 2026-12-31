@@ -17,9 +17,6 @@ function item(overrides: Partial<PocketInventoryItem> & { toolId: string }): Poc
     savedAt: overrides.savedAt ?? 1,
     lastUsedAt: overrides.lastUsedAt ?? 1,
     useCount: overrides.useCount ?? 0,
-    pinned: overrides.pinned ?? false,
-    purchased: overrides.purchased ?? false,
-    archived: overrides.archived ?? false,
     sourceQuestion: overrides.sourceQuestion,
   }
 }
@@ -38,9 +35,6 @@ test('createOptimisticPocketItem creates active pocket item from save input', ()
       savedAt: 100,
       lastUsedAt: 100,
       useCount: 0,
-      pinned: false,
-      purchased: false,
-      archived: false,
       sourceQuestion: 'from market',
     },
   )
@@ -54,23 +48,19 @@ test('optimisticallySavePocketItem inserts unsaved tool at the front', () => {
     next.map((entry) => entry.toolId),
     ['tool-a', 'tool-b'],
   )
-  assert.equal(next[0]?.archived, false)
   assert.deepEqual(
     previous.map((entry) => entry.toolId),
     ['tool-b'],
   )
 })
 
-test('optimisticallySavePocketItem restores archived item without resetting usage metadata', () => {
+test('optimisticallySavePocketItem updates existing item without resetting usage metadata', () => {
   const previous = [
     item({
       toolId: 'tool-a',
       savedAt: 10,
       lastUsedAt: 20,
       useCount: 3,
-      pinned: true,
-      purchased: true,
-      archived: true,
       sourceQuestion: 'old',
     }),
   ]
@@ -90,9 +80,6 @@ test('optimisticallySavePocketItem restores archived item without resetting usag
       savedAt: 10,
       lastUsedAt: 20,
       useCount: 3,
-      pinned: true,
-      purchased: true,
-      archived: false,
       sourceQuestion: 'new',
     },
   ])

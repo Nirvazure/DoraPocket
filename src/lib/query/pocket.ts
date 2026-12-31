@@ -19,7 +19,7 @@ type SaveToolToPocketInput = {
   sourceQuestion?: string
 }
 
-type TogglePocketFlagInput = {
+type PocketToolInput = {
   toolId: string
 }
 
@@ -32,9 +32,6 @@ function createOptimisticPocketItem(
     savedAt: now,
     lastUsedAt: now,
     useCount: 0,
-    pinned: false,
-    purchased: false,
-    archived: false,
     sourceQuestion: input.sourceQuestion,
   }
 }
@@ -53,7 +50,6 @@ function optimisticallySavePocketItem(
     item.toolId === input.toolId
       ? {
           ...item,
-          archived: false,
           sourceQuestion: input.sourceQuestion,
         }
       : item,
@@ -171,7 +167,7 @@ export function useRemoveToolFromPocketMutation() {
   const queryClient = useQueryClient()
   const { userId } = useAuthenticatedQueryEnabled()
 
-  return useMutation<PocketInventoryItem[], Error, TogglePocketFlagInput, PocketMutationContext>({
+  return useMutation<PocketInventoryItem[], Error, PocketToolInput, PocketMutationContext>({
     mutationFn: async ({ toolId }) =>
       apiFetch<PocketInventoryItem[]>(`/api/me/pocket/${toolId}`, {
         method: 'DELETE',
@@ -199,7 +195,7 @@ export function useMarkToolUsedMutation() {
   const queryClient = useQueryClient()
   const { userId } = useAuthenticatedQueryEnabled()
 
-  return useMutation<PocketInventoryItem[], Error, TogglePocketFlagInput, PocketMutationContext>({
+  return useMutation<PocketInventoryItem[], Error, PocketToolInput, PocketMutationContext>({
     mutationFn: async ({ toolId }) =>
       apiFetch<PocketInventoryItem[]>(`/api/me/pocket/${toolId}/used`, {
         method: 'POST',

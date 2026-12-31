@@ -5,7 +5,7 @@ import { APP_NAV_ITEMS } from './app-nav-config'
 test('APP_NAV_ITEMS defines the shared primary routes in order', () => {
   assert.deepEqual(APP_NAV_ITEMS, [
     { key: 'analysis', label: '分析', href: '/analyse' },
-    { key: 'market', label: '道具库', href: '/market' },
+    { key: 'market', label: '抽屉', href: '/market' },
   ])
 })
 

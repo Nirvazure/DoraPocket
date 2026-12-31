@@ -1,5 +1,7 @@
 'use client'
 
+import { useQueryClient } from '@tanstack/react-query'
+
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
@@ -19,10 +21,20 @@ export function LoginEntryButton({
   compactOnMobile = false,
   className,
 }: LoginEntryButtonProps) {
+  const queryClient = useQueryClient()
   const { data, isPending } = useAuthSessionQuery()
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const user = data?.authenticated === true && data && 'user' in data ? (data.user ?? null) : null
+
+  const accountId = user?.id
+  useEffect(() => {
+    if (isPending) return
+    queryClient.removeQueries({
+      queryKey: ['pocket', 'library'],
+      predicate: (query) => query.queryKey[2] !== accountId && !query.isActive(),
+    })
+  }, [queryClient, accountId, isPending])
 
   const { data: library } = useLibraryCount(open && user ? user.id : null)
   useEffect(() => {
@@ -155,7 +167,10 @@ export function LoginEntryButton({
             href="/api/auth/logout"
             role="menuitem"
             className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950"
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              queryClient.removeQueries({ queryKey: ['pocket', 'library'] })
+              setOpen(false)
+            }}
           >
             <LogOut className="h-4 w-4" />
             退出登录

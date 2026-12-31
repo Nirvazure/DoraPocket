@@ -30,7 +30,8 @@ export async function GET(request: Request) {
     const viewer = await getCurrentUserOrNull()
     const viewerUserId = viewer?.id ?? null
     const { searchParams } = new URL(request.url)
-    const scope = searchParams.get('placement') === 'inspiration' ? 'inspiration' : 'standard'
+    const placement = searchParams.get('placement')
+    const scope = placement === 'all' || placement === 'inspiration' ? placement : 'standard'
     const rawQuery = searchParams.get('q') ?? ''
     const query = normalizeMarketSearchQuery(rawQuery)
 

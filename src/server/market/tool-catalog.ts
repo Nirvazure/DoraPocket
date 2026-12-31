@@ -18,6 +18,7 @@ export function mapDbToolToToolItem(tool: CatalogTool, viewerUserId?: string | n
   const downvotes = tool.marketFeedback?.filter((feedback) => feedback.vote === 'down').length ?? 0
   return {
     id: tool.id,
+    updatedAt: tool.updatedAt.getTime(),
     name: tool.name,
     url: tool.url,
     description: tool.description,

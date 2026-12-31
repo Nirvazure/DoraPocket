@@ -3,7 +3,9 @@ import test from 'node:test'
 
 import {
   buildActivePocketToolIds,
-  displayCategory,
+  filterMarketTools,
+  sectionCounts,
+  SECTIONS,
   matchesSection,
   parseSection,
   type MarketToolCardItem,
@@ -33,56 +35,67 @@ const baseTool = (id: string, category: MarketToolCardItem['category']): MarketT
   reviewAggregate: null,
 })
 
-test('buildActivePocketToolIds excludes archived items', () => {
+test('buildActivePocketToolIds includes all saved tools', () => {
   const ids = buildActivePocketToolIds([
     {
       toolId: 'a',
       savedAt: 1,
       lastUsedAt: 1,
       useCount: 0,
-      pinned: false,
-      purchased: false,
-      archived: false,
     },
     {
       toolId: 'b',
       savedAt: 1,
       lastUsedAt: 1,
       useCount: 0,
-      pinned: false,
-      purchased: false,
-      archived: true,
     },
   ])
-  assert.deepEqual([...ids], ['a'])
+  assert.deepEqual([...ids], ['a', 'b'])
 })
 
-test('market navigation keeps resource zones independent from purposes', () => {
-  const skill = { ...baseTool('s', 'development'), resourceType: 'skill' as const }
-  assert.equal(displayCategory(skill), 'ai')
-  assert.equal(matchesSection(skill, 'research'), false)
-  assert.equal(matchesSection(skill, 'skill'), true)
-  assert.equal(matchesSection(skill, 'ai'), true)
+test('the drawer has ten flat classes and every active entry counts exactly once', () => {
+  const tools: MarketToolCardItem[] = [
+    { ...baseTool('skill', 'development'), resourceType: 'skill' },
+    { ...baseTool('app', 'ai'), resourceType: 'software', tags: ['AI 编程'] },
+    { ...baseTool('web', 'design'), resourceType: 'website' },
+    { ...baseTool('site', 'design'), resourceType: 'website', placement: 'inspiration_only' },
+    { ...baseTool('site2', 'other'), resourceType: 'inspiration' },
+    { ...baseTool('old', 'design'), resourceType: 'inspiration', status: 'inactive' },
+  ]
+  const counts = sectionCounts(tools)
+  assert.equal(Object.keys(SECTIONS).length, 11)
+  assert.equal(counts.all, 5)
+  assert.equal(counts.inspiration, 2)
+  assert.equal(counts.software, 1)
+  assert.equal(counts.skill, 1)
   assert.equal(
-    displayCategory({ ...baseTool('vue', 'development'), resourceType: 'library' }),
-    'frameworks',
+    Object.values(counts).reduce((n, m) => n + m, 0),
+    2 * counts.all,
   )
-  assert.equal(displayCategory({ ...baseTool('cursor', 'development'), tags: ['AI 编程'] }), 'ai')
-  assert.equal(displayCategory(baseTool('pdf', 'office')), 'productivity')
-  assert.equal(displayCategory(baseTool('reader', 'writing')), 'productivity')
-  assert.equal(parseSection('constructor'), 'all')
-  assert.equal(parseSection('discover_home'), 'all')
-  assert.equal(parseSection(null), 'all')
-  assert.equal(parseSection('pocket'), 'all')
-  assert.equal(parseSection('marketplace'), 'marketplace')
-  assert.equal(parseSection('research'), 'research')
+  assert.equal(matchesSection(tools[3], 'all'), true)
+  assert.equal(matchesSection(tools[5], 'inspiration'), false)
 })
-test('inspiration sites leave design tools and dedicated entries stay out of ordinary results', () => {
-  const example = { ...baseTool('d', 'design'), resourceType: 'inspiration' as const }
-  assert.equal(matchesSection(example, 'design'), false)
-  assert.equal(matchesSection(example, 'all'), true)
-  const dedicated = { ...example, placement: 'inspiration_only' as const }
-  assert.equal(matchesSection(dedicated, 'all'), false)
-  assert.equal(matchesSection(dedicated, 'inspiration'), true)
-  assert.equal(matchesSection({ ...dedicated, status: 'inactive' }, 'inspiration'), false)
+test('legacy section URLs resolve safely and old type parameters are recognized', () => {
+  for (const key of ['constructor', '__proto__', 'discover_home', null, 'pocket', 'research'])
+    assert.equal(parseSection(key), 'all')
+  assert.equal(parseSection('all', 'mcp'), 'skill')
+  assert.equal(parseSection('productivity', 'software'), 'software')
+  assert.equal(parseSection('ai'), 'skill')
+  assert.equal(parseSection('learning'), 'documentation')
+  assert.equal(parseSection('frameworks'), 'github')
+  assert.equal(parseSection('news'), 'news')
+  assert.equal(parseSection('marketplace'), 'marketplace')
+})
+test('search respects the selected class and adds projected labels and tags without duplicate results', () => {
+  const web = { ...baseTool('web', 'ai'), resourceType: 'website' as const, tags: ['长文阅读'] }
+  const app = {
+    ...baseTool('app', 'office'),
+    resourceType: 'software' as const,
+    tags: ['长文阅读'],
+  }
+  const tools = [web, app]
+  assert.deepEqual(filterMarketTools(tools, 'all', '长文', [app]), [app, web])
+  assert.deepEqual(filterMarketTools(tools, 'website', '长文', [app]), [web])
+  assert.deepEqual(filterMarketTools(tools, 'all', '在线工具', [app]), [web])
+  assert.deepEqual(filterMarketTools(tools, 'software', '', []), [app])
 })

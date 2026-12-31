@@ -1,6 +1,7 @@
 import 'server-only'
 
-import { syncToolArtifacts, toolRecordNeedsArtifactSync } from '@/server/market/sync-tool-artifacts'
+import { invalidateRecommendationCatalog } from '@/server/repositories/tool-repo'
+import { syncToolEmbedding } from '@/server/retrieval/tool-embedding'
 
 type DatabaseWebhookPayload = {
   type: 'INSERT' | 'UPDATE' | 'DELETE'
@@ -19,9 +20,6 @@ function parseToolRecord(record: Record<string, unknown> | null) {
   return {
     id: record.id,
     status: asString(record.status) ?? 'inactive',
-    url: asString(record.url),
-    iconUrl: asString(record.iconUrl),
-    icon: asString(record.icon),
     resourceType: asString(record.resourceType) ?? undefined,
     name: asString(record.name) ?? undefined,
     description: asString(record.description) ?? undefined,
@@ -38,23 +36,30 @@ export type DatabaseWebhookResult = {
 
 export async function handleDatabaseWebhookEvent(
   payload: DatabaseWebhookPayload,
-  deps: { syncArtifacts: typeof syncToolArtifacts } = { syncArtifacts: syncToolArtifacts },
+  deps: { syncEmbedding: typeof syncToolEmbedding } = { syncEmbedding: syncToolEmbedding },
 ): Promise<DatabaseWebhookResult> {
   if (payload.schema !== 'dorapocket') return { handled: false }
 
   if (payload.table === 'Tool' && (payload.type === 'INSERT' || payload.type === 'UPDATE')) {
     const record = parseToolRecord(payload.record)
     if (!record) return { handled: false }
+    invalidateRecommendationCatalog()
     const oldRecord = parseToolRecord(payload.old_record)
-    if (!toolRecordNeedsArtifactSync(payload.type, record, oldRecord)) {
+    const changed =
+      payload.type === 'INSERT' ||
+      oldRecord?.status !== 'active' ||
+      (['name', 'description', 'resourceType', 'category', 'tags'] as const).some(
+        (field) => JSON.stringify(record[field]) !== JSON.stringify(oldRecord[field]),
+      )
+    if (record.status !== 'active' || !changed) {
       return { handled: true, action: 'tool-sync', outcome: 'skipped' }
     }
 
-    const result = await deps.syncArtifacts(record.id)
+    const result = await deps.syncEmbedding(record.id)
     return {
       handled: true,
       action: 'tool-sync',
-      outcome: result.embeddingSynced || result.faviconSynced ? 'synced' : 'noop',
+      outcome: result ? 'synced' : 'noop',
     }
   }
 

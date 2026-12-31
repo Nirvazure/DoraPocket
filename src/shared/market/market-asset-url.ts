@@ -26,11 +26,3 @@ export function isSupabaseMarketAssetUrl(url: string | null | undefined): boolea
   const bucket = getMarketAssetsBucketName()
   return url.startsWith(`${base}/storage/v1/object/public/${bucket}/`)
 }
-
-export function marketIconKeyForSeed(seedId: string): string {
-  return `market-favicons/${seedId}`
-}
-
-export function marketIconKeyForImportedTool(toolId: string, ext: string): string {
-  return `market-favicons/imported/${toolId}.${ext}`
-}

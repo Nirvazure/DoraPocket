@@ -1,11 +1,12 @@
+import { APP_BRAND_TITLE, PAGE_COPY } from '@/shared/copy/ui-copy'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { MarketPageClient } from './market-page-client'
 import { parseSection } from '@/shared/market/market-scope'
 
 export const metadata: Metadata = {
-  title: '道具库 | DoraPocket',
-  description: '我们一起来充实哆啦A梦的口袋吧',
+  title: PAGE_COPY.market.title + ' | ' + APP_BRAND_TITLE,
+  description: PAGE_COPY.market.subtitle,
 }
 
 type MarketRoutePageProps = {

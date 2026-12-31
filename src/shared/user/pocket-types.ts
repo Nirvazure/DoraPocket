@@ -3,8 +3,5 @@ export type PocketInventoryItem = {
   savedAt: number
   lastUsedAt: number
   useCount: number
-  pinned: boolean
-  purchased: boolean
-  archived: boolean
   sourceQuestion?: string
 }

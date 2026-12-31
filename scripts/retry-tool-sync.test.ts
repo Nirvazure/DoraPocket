@@ -5,35 +5,33 @@ import { runCli, retryToolSync } from './retry-tool-sync'
 const config = {
   DATABASE_URL: 'postgresql://example',
   QWEN_API_KEY: 'qwen-key',
-  SUPABASE_URL: 'https://example.supabase.co',
-  SUPABASE_SECRET_KEY: 'storage-key',
 }
 
-test('retries artifact synchronization for one active tool', async () => {
+test('retries embedding synchronization for one active tool', async () => {
   const synced: string[] = []
   const result = await retryToolSync(['--tool-id', 'tool-1'], {
     env: config,
     findTool: async (id) => ({ id, status: 'active' }),
-    syncArtifacts: async (id) => {
+    syncEmbedding: async (id) => {
       synced.push(id)
-      return { embeddingSynced: true, faviconSynced: false }
+      return true
     },
   })
   assert.deepEqual(synced, ['tool-1'])
-  assert.deepEqual(result, { toolId: 'tool-1', embeddingSynced: true, faviconSynced: false })
+  assert.deepEqual(result, { toolId: 'tool-1', embeddingSynced: true })
 })
 
 test('missing ID, configuration, missing tool and inactive tool fail before synchronization', async () => {
   let calls = 0
-  const syncArtifacts = async () => {
+  const syncEmbedding = async () => {
     calls += 1
-    return { embeddingSynced: false, faviconSynced: false }
+    return false
   }
-  await assert.rejects(retryToolSync([], { env: config, syncArtifacts }), /--tool-id/)
+  await assert.rejects(retryToolSync([], { env: config, syncEmbedding }), /--tool-id/)
   for (const name of Object.keys(config)) {
     const env = { ...config, [name]: '' }
     await assert.rejects(
-      retryToolSync(['--tool-id', 'tool-1'], { env, syncArtifacts }),
+      retryToolSync(['--tool-id', 'tool-1'], { env, syncEmbedding }),
       new RegExp(name),
     )
   }
@@ -41,7 +39,7 @@ test('missing ID, configuration, missing tool and inactive tool fail before sync
     retryToolSync(['--tool-id', 'tool-1'], {
       env: config,
       findTool: async () => null,
-      syncArtifacts,
+      syncEmbedding,
     }),
     /not found/,
   )
@@ -49,7 +47,7 @@ test('missing ID, configuration, missing tool and inactive tool fail before sync
     retryToolSync(['--tool-id', 'tool-1'], {
       env: config,
       findTool: async () => ({ id: 'tool-1', status: 'inactive' }),
-      syncArtifacts,
+      syncEmbedding,
     }),
     /not active/,
   )
@@ -63,7 +61,7 @@ test('sync errors produce a nonzero CLI exit code', async () => {
     {
       env: config,
       findTool: async () => ({ id: 'tool-1', status: 'active' }),
-      syncArtifacts: async () => {
+      syncEmbedding: async () => {
         throw new Error('provider unavailable')
       },
     },
@@ -80,7 +78,7 @@ test('successful CLI retry returns zero and reports the tool ID', async () => {
     {
       env: config,
       findTool: async () => ({ id: 'tool-1', status: 'active' }),
-      syncArtifacts: async () => ({ embeddingSynced: true, faviconSynced: true }),
+      syncEmbedding: async () => true,
     },
     { info: (message) => messages.push(message), error: () => undefined },
   )
@@ -88,6 +86,5 @@ test('successful CLI retry returns zero and reports the tool ID', async () => {
   assert.deepEqual(JSON.parse(messages[0]), {
     toolId: 'tool-1',
     embeddingSynced: true,
-    faviconSynced: true,
   })
 })

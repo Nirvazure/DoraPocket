@@ -30,7 +30,7 @@ export function MarketDeleteConfirmModal({
   if (!open) return null
 
   return (
-    <MarketDialog title="下架工具" pending={pending} onClose={onClose}>
+    <MarketDialog title={PAGE_COPY.market.deleteOwnedAction} pending={pending} onClose={onClose}>
       <DisplayPanel className="mx-auto w-full max-w-md rounded-[2rem] bg-white p-5 shadow-2xl">
         <DisplayPanelHeader className="p-0">
           <DisplayPanelTitle className="text-2xl">

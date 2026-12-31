@@ -7,7 +7,7 @@ import { APP_BRAND_TITLE } from '@/shared/copy/ui-copy'
 
 export const metadata: Metadata = {
   title: '我的口袋 · 个人中心 | DoraPocket',
-  description: '管理收藏、私人资源和文件夹。',
+  description: '管理收藏和文件夹，将自己的工具公开到抽屉。',
 }
 
 export default function ProfileRoutePage() {
@@ -16,7 +16,7 @@ export default function ProfileRoutePage() {
       header={
         <UnifiedTopBar
           title={APP_BRAND_TITLE}
-          subtitle="个人中心 · 管理我的收藏与私人资源"
+          subtitle="个人中心 · 管理我的收藏"
           rightSlot={<AppNav current="profile" />}
         />
       }

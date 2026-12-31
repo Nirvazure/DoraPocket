@@ -20,6 +20,7 @@ export type ToolUsageStats = {
 
 export type ToolItem = {
   id: string
+  updatedAt?: number
   name: string
   iconUrl: string | null
   url: string

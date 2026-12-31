@@ -29,7 +29,7 @@ export function ProfileLibrary() {
     <section className="dp-page-surface mx-auto flex max-w-lg flex-col items-center gap-4 rounded-3xl p-10 text-center">
       <FolderHeart className="size-9 text-sky-700" aria-hidden />
       <h1 className="text-2xl font-bold">我的口袋</h1>
-      <p className="text-sm text-slate-600">登录后即可管理收藏、私人资源和文件夹。</p>
+      <p className="text-sm text-slate-600">登录后即可添加收藏和管理文件夹。</p>
       <Link className={buttonVariants()} href="/login?next=%2Fprofile">
         登录后查看
       </Link>

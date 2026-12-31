@@ -2,12 +2,28 @@ import { mock, test } from 'node:test'
 import assert from 'node:assert/strict'
 
 let viewer: { user: { id: string } } | null = null
-const command = mock.fn(async (userId: string) => {
-  assert.equal(userId, 'owner')
+const scheduled: (() => Promise<void>)[] = []
+const embedded: string[] = []
+mock.module('next/server', {
+  namedExports: { after: (fn: () => Promise<void>) => scheduled.push(fn) },
 })
+mock.module('@/server/retrieval/tool-embedding', {
+  namedExports: { syncToolEmbedding: async (id: string) => embedded.push(id) },
+})
+const command = mock.fn(
+  async (userId: string, input: { action: string; privateOnly?: boolean }) => {
+    if (input.action === 'create' && input.privateOnly === false)
+      return { visibilityChanged: true, publishedId: 'favorite' }
+    if (['publish', 'editPublic', 'unpublish'].includes(input.action))
+      return { visibilityChanged: true, publishedId: input.action === 'unpublish' ? null : 'demo' }
+    assert.equal(userId, 'owner')
+  },
+)
 mock.module('@/server/auth/dal', { namedExports: { verifySession: async () => viewer } })
 mock.module('@/server/repositories/library-repo', {
   namedExports: {
+    attachPublishedIcon: async () => undefined,
+    listLibraryIcons: async () => ({}),
     countLibrary: async (id: string) => (id === 'owner' ? 94 : 0),
     listLibrary: async (userId: string) => ({ userId, items: [], folders: [] }),
     applyLibraryCommand: command,
@@ -54,4 +70,81 @@ test('library count is scoped without returning the private list', async () => {
     )
   assert.equal((await count('another')).status, 403)
   assert.deepEqual(await (await count('owner')).json(), { count: 94 })
+})
+
+test('page and icon queries are bounded and isolated by user', async () => {
+  viewer = { user: { id: 'owner' } }
+  const view = (params: string, user = 'owner') =>
+    GET(
+      new Request('https://example.com/api/me/library?' + params, {
+        headers: { 'x-library-user': user },
+      }),
+    )
+  assert.equal((await view('page=-1')).status, 400)
+  assert.equal((await view('status=unknown')).status, 400)
+  assert.equal((await view('view=icons&id=a', 'another')).status, 403)
+  assert.equal((await view('view=icons' + '&id=a'.repeat(13))).status, 400)
+  assert.equal((await view('view=icons&id=a')).status, 200)
+})
+
+test('only explicit public writes schedule vectors and personal fields never join a public request', async () => {
+  viewer = { user: { id: 'owner' } }
+  const data = {
+    id: 'mine',
+    updatedAt: 1,
+    name: 'example',
+    description: 'example',
+    category: 'other',
+    resourceType: 'website',
+    tags: [],
+    url: 'https://example.com/',
+  }
+  for (const injected of [
+    { personalNote: 'note' },
+    { personalRating: 5 },
+    { folderId: 'mine' },
+    { createdByUserId: 'fake' },
+    { toolId: 'fake' },
+  ])
+    assert.equal(
+      (await POST(request('owner', { action: 'publish', ...data, ...injected }))).status,
+      400,
+    )
+  assert.equal(
+    (
+      await POST(
+        request('owner', { action: 'unpublish', id: 'mine', updatedAt: 1, toolVersion: 3 }),
+      )
+    ).status,
+    200,
+  )
+  assert.equal(scheduled.length, 0)
+  for (const action of ['publish', 'editPublic'])
+    assert.equal((await POST(request('owner', { action, ...data, toolVersion: 3 }))).status, 200)
+  assert.equal(embedded.length, 0)
+  await Promise.all(scheduled.map((task) => task()))
+  assert.deepEqual(embedded, ['demo', 'demo'])
+})
+
+test('新收藏按实际发布结果刷新抽屉并在响应后同步向量', async () => {
+  viewer = { user: { id: 'owner' } }
+  const add = {
+    action: 'create',
+    url: 'https://example.com/',
+    name: 'Example',
+    description: '',
+    category: 'other',
+    resourceType: 'website',
+  }
+  scheduled.length = 0
+  embedded.length = 0
+  const personal = await POST(request('owner', { ...add, privateOnly: true }))
+  assert.deepEqual(await personal.json(), { ok: true })
+  assert.equal(scheduled.length, 0)
+  const published = await POST(request('owner', { ...add, privateOnly: false }))
+  assert.deepEqual(await published.json(), { ok: true, visibilityChanged: true })
+  assert.equal(embedded.length, 0)
+  assert.equal(scheduled.length, 1)
+  await scheduled[0]()
+  assert.deepEqual(embedded, ['favorite'])
 })

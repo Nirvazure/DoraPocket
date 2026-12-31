@@ -93,15 +93,15 @@ export async function writeToolEmbedding(
 export async function syncToolEmbedding(
   toolId: string,
   deps: Partial<EmbeddingDeps> = {},
-): Promise<void> {
+): Promise<boolean> {
   const config = deps.config ?? EMBEDDING_CONFIG
   if (config.dimensions !== 1024) throw new Error('Embedding dimension must be 1024')
   const index = await (deps.prepare ?? prepareToolIndex)(toolId)
-  if (!index || (index.embeddedAt && index.embeddingModel === config.model)) return
+  if (!index || (index.embeddedAt && index.embeddingModel === config.model)) return false
   const embedding = await (deps.embed ?? embedText)(index.content, config)
-  if (!embedding) return
+  if (!embedding) return false
   validateEmbedding(embedding)
-  await (deps.write ?? writeToolEmbedding)(toolId, index.contentHash, config.model, embedding)
+  return (deps.write ?? writeToolEmbedding)(toolId, index.contentHash, config.model, embedding)
 }
 
 export async function embedQuery(text: string): Promise<number[] | null> {

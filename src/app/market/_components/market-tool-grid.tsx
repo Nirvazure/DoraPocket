@@ -28,7 +28,7 @@ export function MarketToolGrid({
   const grid = useRef<HTMLDivElement>(null)
   const [capacity, setCapacity] = useState<{ size: number; rowHeight: number } | null>({
     size: 6,
-    rowHeight: 196,
+    rowHeight: 136,
   })
   const [anchor, setAnchor] = useState(0)
   useLayoutEffect(() => {
@@ -44,7 +44,7 @@ export function MarketToolGrid({
         node.clientHeight,
         columns,
         parseFloat(css.rowGap),
-        parseFloat(css.fontSize) * 11.25,
+        parseFloat(css.fontSize) * 8.5,
       )
       setCapacity((last) =>
         last?.size === next.size && last.rowHeight === next.rowHeight ? last : next,
@@ -74,8 +74,7 @@ export function MarketToolGrid({
       <div
         ref={grid}
         className={styles.cards}
-        data-compact={capacity && capacity.rowHeight < 196 ? 'yes' : undefined}
-        style={capacity ? { gridAutoRows: capacity.rowHeight } : undefined}
+        style={capacity ? { gridAutoRows: Math.min(capacity.rowHeight, 148) } : undefined}
       >
         {tools.slice(start, end).map((tool) => (
           <MarketToolCard
@@ -96,7 +95,7 @@ export function MarketToolGrid({
             第 {start + 1}–{end} 项，共 {tools.length} 项
           </span>
           {pages > 1 && (
-            <nav className="flex items-center gap-1" aria-label="道具库分页">
+            <nav className="flex items-center gap-1" aria-label="抽屉分页">
               <Button
                 type="button"
                 size="icon"

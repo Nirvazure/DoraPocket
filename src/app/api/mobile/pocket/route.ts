@@ -35,15 +35,22 @@ export async function POST(request: Request) {
           skipDuplicates: true,
         })
       if (remove.length)
-        await tx.pocketItem.deleteMany({ where: { userId, toolId: { in: remove } } })
+        await tx.pocketItem.deleteMany({
+          where: {
+            userId,
+            toolId: { in: remove },
+            tool: {
+              OR: [
+                { createdByUserId: null },
+                { createdByUserId: { not: userId } },
+                { status: { not: 'active' } },
+              ],
+            },
+          },
+        })
       const items = await tx.pocketItem.findMany({
         where: { userId, tool: { status: 'active' } },
-        orderBy: [
-          { pinned: 'desc' },
-          { archived: 'asc' },
-          { lastUsedAt: 'desc' },
-          { savedAt: 'desc' },
-        ],
+        orderBy: [{ lastUsedAt: 'desc' }, { savedAt: 'desc' }],
         select: {
           tool: {
             select: {

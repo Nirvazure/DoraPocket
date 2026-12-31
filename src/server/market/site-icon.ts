@@ -64,6 +64,8 @@ const files = new Map<string, string>([
   ['zajno.com', 'zajno.com.png'],
 ])
 export function publicSiteIcon(site: string, stored: string | null) {
+  if (stored?.includes('/market-favicons/selected/') && isSupabaseMarketAssetUrl(stored))
+    return stored
   const host = URL.parse(site)?.hostname
   const file = host && files.get(host)
   if (file && (host !== 'github.com' || !stored || !isSupabaseMarketAssetUrl(stored)))

@@ -24,7 +24,7 @@ export async function searchActiveTools(
   const rows = await prisma.$queryRawUnsafe<Array<{ id: string }>>(
     `SELECT t."id" FROM dorapocket."Tool" t LEFT JOIN dorapocket."ToolIndex" i ON i."toolId" = t."id"
      WHERE t."status" = 'active'
-       AND CASE WHEN $5::boolean THEN (t."placement" = 'inspiration_only' OR t."resourceType" = 'inspiration') ELSE t."placement"='standard' END
+       AND CASE $5::text WHEN 'all' THEN true WHEN 'inspiration' THEN (t."placement" = 'inspiration_only' OR t."resourceType" = 'inspiration') ELSE t."placement"='standard' END
        AND (
        i."searchDocument" @@ pg_catalog.plainto_tsquery('pg_catalog.simple', $1)
        OR t."name" ILIKE $2 ESCAPE '\\'
@@ -37,7 +37,7 @@ export async function searchActiveTools(
     toIlikePattern(query),
     resolveCategoryKeysMatchingQuery(query),
     SEARCH_LIMIT,
-    scope === 'inspiration',
+    scope,
     resolveResourceTypesMatchingQuery(query),
   )
   const tools = await prisma.tool.findMany({

@@ -17,12 +17,29 @@ test('search keeps previous results for the same viewer and clears them on accou
 })
 
 test('inspiration never reuses the regular search cache or a different account', () => {
-  const a = getMarketToolsQueryOptions('图标', 'a', true),
+  const a = getMarketToolsQueryOptions('图标', 'a', 'inspiration'),
     b = getMarketToolsQueryOptions('图标', 'a')
   assert.notDeepEqual(a.queryKey, b.queryKey)
   const tools: [] = []
-  assert.equal(keepMarketDataForViewer(tools, a, 'a', true), tools)
+  assert.equal(keepMarketDataForViewer(tools, a, 'a', 'inspiration'), tools)
   assert.equal(keepMarketDataForViewer(tools, a, 'a'), undefined)
-  assert.equal(keepMarketDataForViewer(tools, b, 'a', true), undefined)
-  assert.equal(keepMarketDataForViewer(tools, a, 'b', true), undefined)
+  assert.equal(keepMarketDataForViewer(tools, b, 'a', 'inspiration'), undefined)
+  assert.equal(keepMarketDataForViewer(tools, a, 'b', 'inspiration'), undefined)
+})
+
+test('drawer uses an independent cache and sends a single all-scope search', async (t) => {
+  const drawer = getMarketToolsQueryOptions('图标', 'a', 'all')
+  const requests: string[] = []
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    requests.push(url)
+    return Response.json([])
+  })
+  await drawer.queryFn({ signal: new AbortController().signal })
+  assert.equal(requests.length, 1)
+  const params = new URL(requests[0], 'https://example.com').searchParams
+  assert.equal(params.get('placement'), 'all')
+  assert.equal(params.get('q'), '图标')
+  assert.equal(keepMarketDataForViewer([], drawer, 'a'), undefined)
+  assert.equal(keepMarketDataForViewer([], drawer, 'a', 'inspiration'), undefined)
+  assert.equal(keepMarketDataForViewer([], drawer, 'b', 'all'), undefined)
 })

@@ -22,6 +22,18 @@ mock.module('@/server/auth/dal', {
 mock.module('@/server/db/prisma', {
   namedExports: {
     prisma: {
+      $transaction: async (work: (tx: unknown) => unknown) =>
+        work({
+          tool: { updateMany },
+          pocketItem: {
+            createMany: async (args: unknown) => {
+              assert.deepEqual(args, {
+                data: [{ userId: 'creator', toolId: 'demo' }],
+                skipDuplicates: true,
+              })
+            },
+          },
+        }),
       tool: {
         updateMany,
         findUnique: async ({ where }: { where: Record<string, unknown> }) => {

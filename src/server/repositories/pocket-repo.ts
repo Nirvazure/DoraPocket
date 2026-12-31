@@ -9,9 +9,6 @@ function toPocketInventoryItem(item: {
   savedAt: Date
   lastUsedAt: Date | null
   useCount: number
-  pinned: boolean
-  purchased: boolean
-  archived: boolean
   sourceQuestion: string | null
 }): PocketInventoryItem {
   return {
@@ -19,9 +16,6 @@ function toPocketInventoryItem(item: {
     savedAt: item.savedAt.getTime(),
     lastUsedAt: (item.lastUsedAt ?? item.savedAt).getTime(),
     useCount: item.useCount,
-    pinned: item.pinned,
-    purchased: item.purchased,
-    archived: item.archived,
     sourceQuestion: item.sourceQuestion ?? undefined,
   }
 }
@@ -29,7 +23,8 @@ function toPocketInventoryItem(item: {
 export async function listPocketItems(userId: string): Promise<PocketInventoryItem[]> {
   const list = await prisma.pocketItem.findMany({
     where: { userId, tool: { status: 'active' } },
-    orderBy: [{ pinned: 'desc' }, { archived: 'asc' }, { lastUsedAt: 'desc' }, { savedAt: 'desc' }],
+    select: { toolId: true, savedAt: true, lastUsedAt: true, useCount: true, sourceQuestion: true },
+    orderBy: [{ savedAt: 'desc' }, { id: 'asc' }],
   })
   return list.flatMap((row) =>
     row.toolId ? [toPocketInventoryItem({ ...row, toolId: row.toolId })] : [],
@@ -51,7 +46,6 @@ export async function saveToolToPocket(
       sourceQuestion: input.sourceQuestion,
     },
     update: {
-      archived: false,
       sourceQuestion: input.sourceQuestion,
     },
   })
@@ -60,23 +54,17 @@ export async function saveToolToPocket(
 }
 
 export async function removeToolFromPocket(userId: string, toolId: string) {
-  await prisma.pocketItem.deleteMany({ where: { userId, toolId } })
-  return listPocketItems(userId)
-}
-
-export async function togglePocketFlag(
-  userId: string,
-  toolId: string,
-  field: 'pinned' | 'purchased' | 'archived',
-) {
-  const current = await prisma.pocketItem.findUnique({
-    where: { userId_toolId: { userId, toolId } },
+  const publishedByOwner = { tool: { status: 'active', createdByUserId: userId } }
+  const { count } = await prisma.pocketItem.deleteMany({
+    where: { userId, toolId, NOT: publishedByOwner },
   })
-  if (!current) return listPocketItems(userId)
-  await prisma.pocketItem.update({
-    where: { userId_toolId: { userId, toolId } },
-    data: { [field]: !current[field] },
-  })
+  if (!count) {
+    const protectedItem = await prisma.pocketItem.findFirst({
+      where: { userId, toolId, ...publishedByOwner },
+      select: { id: true },
+    })
+    if (protectedItem) return null
+  }
   return listPocketItems(userId)
 }
 

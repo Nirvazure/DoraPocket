@@ -18,6 +18,7 @@ mock.module('@/server/db/prisma', {
             {
               id: 'demo',
               name: 'Demo',
+              updatedAt: new Date(1234),
               url: 'https://example.com',
               description: 'A tool',
               category: 'other',
@@ -49,4 +50,5 @@ test('batch hydration includes real feedback and activity aggregates with owners
   assert.deepEqual(tool.ratingSummary, { upvotes: 2, downvotes: 1, score: 1 })
   assert.deepEqual(tool.usageStats, { saves: 3, opens: 7 })
   assert.equal(tool.isOwnedByViewer, true)
+  assert.equal(tool.updatedAt, 1234)
 })

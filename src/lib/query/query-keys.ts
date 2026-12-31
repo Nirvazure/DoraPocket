@@ -1,3 +1,5 @@
+import type { CatalogScope } from '@/shared/market/market-scope'
+
 export const queryKeys = {
   userSettings: {
     all: ['userSettings'] as const,
@@ -14,8 +16,8 @@ export const queryKeys = {
   },
   marketTools: {
     all: ['marketTools'] as const,
-    search: (query: string, userId?: string, inspiration = false) =>
-      ['marketTools', inspiration ? 'inspiration' : 'standard', query, userId ?? null] as const,
+    search: (query: string, userId?: string, scope: CatalogScope = 'standard') =>
+      ['marketTools', scope, query, userId ?? null] as const,
     byIds: (ids: string[], userId?: string) =>
       ['marketTools', 'byIds', [...ids].sort().join(','), userId ?? null] as const,
   },

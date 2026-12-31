@@ -1,5 +1,6 @@
+import { siteIconSchema } from '@/shared/site-metadata'
 import { z } from 'zod'
-import { isResourceType, type ResourceType } from '@/shared/market/resource-types'
+import { isResourceType, normalizeTags, type ResourceType } from '@/shared/market/resource-types'
 import { isToolCategory, type ToolCategory } from '@/shared/market/tool-labels'
 
 const id = z
@@ -31,7 +32,9 @@ export const libraryUrl = z
     )
   })
 
+const tags = z.array(name(60)).max(8).transform(normalizeTags)
 const fields = z.strictObject({
+  tags: tags.optional(),
   name: name(120),
   description: text,
   url: libraryUrl,
@@ -46,18 +49,32 @@ const fields = z.strictObject({
   usageStatus: z.enum(['want', 'using']).optional(),
   personalRating: z.int().min(1).max(5).nullable().optional(),
   personalNote: text.optional(),
-  pinned: z.boolean().optional(),
-  purchased: z.boolean().optional(),
-  archived: z.boolean().optional(),
+})
+
+const version = z.int().min(0).max(8640000000000000)
+const publication = z.strictObject({
+  id,
+  updatedAt: version,
+  toolVersion: version.optional(),
+  ...fields.pick({ name: true, url: true, category: true, resourceType: true }).shape,
+  description: text,
+  tags,
 })
 
 const folderName = name(60)
 export const libraryCommandSchema = z.discriminatedUnion('action', [
-  fields.extend({ action: z.literal('create') }),
+  publication.extend({ action: z.literal('publish'), includeLogo: z.boolean().optional() }),
+  publication.extend({ action: z.literal('editPublic'), toolVersion: version }),
+  z.strictObject({ action: z.literal('unpublish'), id, updatedAt: version, toolVersion: version }),
+  fields.extend({
+    action: z.literal('create'),
+    privateOnly: z.boolean().optional(),
+    iconDataUrl: siteIconSchema.optional(),
+  }),
   z.strictObject({
     action: z.literal('update'),
     id,
-    updatedAt: z.int().min(0).max(8640000000000000),
+    updatedAt: version,
     patch: fields.partial().refine((value) => Object.keys(value).length > 0),
   }),
   z.strictObject({ action: z.literal('delete'), id }),
@@ -71,19 +88,35 @@ export type LibraryCommand = z.infer<typeof libraryCommandSchema>
 export type LibraryItem = Required<z.infer<typeof fields>> & {
   id: string
   toolId: string | null
+  owned: boolean
+  published: boolean
+  publicInfo?: {
+    inspirationOnly?: boolean
+    version: number
+    name: string
+    description: string
+    url: string
+    tags: string[]
+    category: ToolCategory
+    resourceType: ResourceType
+    icon: string | null
+    iconUrl: string | null
+  }
   customIcon?: string | null
   iconUrl?: string | null
   originalLogo?: string | null
   available: boolean
   category: ToolCategory
   resourceType: ResourceType
-  tags: string[]
   savedAt: number
   updatedAt: number
   lastUsedAt: number | null
   useCount: number
 }
 export type LibraryData = {
+  counts: Record<string, number>
+  total: number
+  page: number
   userId: string
   folders: { id: string; name: string }[]
   items: LibraryItem[]

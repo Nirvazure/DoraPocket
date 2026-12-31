@@ -53,16 +53,16 @@ test('legacy MarketSubmission events are unhandled', async () => {
   )
 })
 
-test('Tool inserts and relevant updates synchronize artifacts; unrelated updates skip', async () => {
+test('Tool inserts and relevant updates synchronize embeddings; unrelated updates skip', async () => {
   const synced: string[] = []
-  const syncArtifacts = async (id: string) => {
+  const syncEmbedding = async (id: string) => {
     synced.push(id)
-    return { embeddingSynced: true, faviconSynced: false }
+    return true
   }
   const record = { id: 'tool-1', status: 'active', name: 'New', url: 'https://example.com' }
   const inserted = await handleDatabaseWebhookEvent(
     { schema: 'dorapocket', table: 'Tool', type: 'INSERT', record, old_record: null },
-    { syncArtifacts },
+    { syncEmbedding },
   )
   const updated = await handleDatabaseWebhookEvent(
     {
@@ -72,11 +72,17 @@ test('Tool inserts and relevant updates synchronize artifacts; unrelated updates
       record,
       old_record: { ...record, name: 'Old' },
     },
-    { syncArtifacts },
+    { syncEmbedding },
   )
   const skipped = await handleDatabaseWebhookEvent(
-    { schema: 'dorapocket', table: 'Tool', type: 'UPDATE', record, old_record: record },
-    { syncArtifacts },
+    {
+      schema: 'dorapocket',
+      table: 'Tool',
+      type: 'UPDATE',
+      record,
+      old_record: { ...record, iconUrl: 'old.png', url: 'https://another.com' },
+    },
+    { syncEmbedding },
   )
   assert.deepEqual(synced, ['tool-1', 'tool-1'])
   assert.deepEqual(inserted, { handled: true, action: 'tool-sync', outcome: 'synced' })
@@ -95,7 +101,7 @@ test('Tool synchronization failures propagate to the API boundary', async () => 
         old_record: null,
       },
       {
-        syncArtifacts: async () => {
+        syncEmbedding: async () => {
           throw new Error('provider internal details')
         },
       },
